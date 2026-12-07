@@ -1,4 +1,4 @@
-# Ereader Studio — E-Ink File Converter & Wallpaper Tool
+# Ereader Studio — E-Ink File Converter, Wallpaper Tool & Font Builder
 
 > **[https://dividedbyzero44.github.io/ereader-studio/](https://dividedbyzero44.github.io/ereader-studio/)**
 
@@ -61,6 +61,16 @@ Every converted file and wallpaper is scaled and formatted 1:1 to the exact pane
   - **Tone**: **Keep Original Tone** toggle (preserves original exposure while keeping **Depth** `1/2/4/8-bit`, **Dithering**, **Invert**, and **Grayscale/Colour** active), plus **Contrast**, **Brightness**, and **Gamma** sliders when disabled.
   - **E-Ink Simulation & Overlay**: Preview-only matte e-paper simulation (never alters exported pixels), **Device Bezel** toggle, and optional **Sleep-Screen Text Overlay**.
 - **Instant Live Preview**: Re-renders automatically after every setting or framing change (`Fit View` or `1:1 Pixel`).
+
+---
+
+## 3. Font Builder (`.sfont` reader font packs for SkelFih Reader)
+
+- **Why**: A font pack holds a `.ttf` / `.otf` / `.woff` font already drawn at every reader size (`20, 22, 24, 26, 28, 30, 34, 38, 44 px`, 16 gray levels), so the e-reader opens and turns pages without running a font engine, and never has to load a large font file.
+- **Letters**: **English + Vietnamese** is always included (the same set the e-reader uses for packs it makes itself). Optional: Cyrillic, more symbols, Japanese kana, Japanese kanji (JIS level 1 / level 2), Simplified Chinese (GB2312 level 1 / level 2), Traditional Chinese (Big5 level 1), Korean (KS X 1001 Hangul), plus custom Unicode ranges (`U+0400-04FF, U+20AC`).
+- **Before building**: letters found in the font, file size, and memory per size on the e-reader (sizes over 4 MB are flagged), and a warning when the font lacks Vietnamese letters.
+- **After building**: a 1:1 preview drawn from the pack's own pixels, and copy instructions — put the file in `/metalio/e-ink/fonts_ttf/` (or `/fonts/`, or the card's top folder), then choose it in **Settings → Reading font** (listed as `PACK`).
+- **Format**: documented in `src/lib/fontPackEncoder.ts`; it must stay identical to `metalio-os/main/ui/common/drawing/font/reader_font_pack.cc`.
 
 ---
 

@@ -7,11 +7,13 @@ import {
   LayoutGrid,
   Moon,
   Sun,
+  Type,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConversionProgressModal } from './components/ConversionProgressModal';
 import { DeviceSelector } from './components/DeviceSelector';
 import { FileDropzoneQueue } from './components/FileDropzoneQueue';
+import { FontBuilder } from './components/FontBuilder';
 import { LiveComparePreview } from './components/LiveComparePreview';
 import { PageOverview } from './components/PageOverview';
 import { SettingsPanel } from './components/SettingsPanel';
@@ -29,7 +31,7 @@ import type {
   QueuedDocument,
 } from './types/converter';
 
-type AppMode = 'files' | 'wallpaper';
+type AppMode = 'files' | 'wallpaper' | 'font';
 type WorkspaceTab = 'files' | 'overview' | 'preview';
 
 export default function App() {
@@ -366,7 +368,7 @@ export default function App() {
                 Ereader Studio
               </h1>
               <p className="text-xs text-[#5A5852]">
-                E-Ink File Converter & Wallpaper Tool · PDF, CBZ, ZIP (PNGs), EPUB, XTC ↔ EPUB / XTC / XTCH & BMP / PNG
+                E-Ink File Converter, Wallpaper Tool & Font Builder · PDF, CBZ, ZIP (PNGs), EPUB, XTC ↔ EPUB / XTC / XTCH, BMP / PNG & reader fonts
               </p>
             </div>
           </div>
@@ -400,6 +402,18 @@ export default function App() {
                 <ImageIcon className="h-3.5 w-3.5" />
                 Wallpaper Tool
               </button>
+              <button
+                type="button"
+                onClick={() => setAppMode('font')}
+                className={`flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold transition ${
+                  appMode === 'font'
+                    ? 'bg-[#1F2937] text-white shadow-xs'
+                    : 'text-[#5A5852] hover:text-[#1A1A18]'
+                }`}
+              >
+                <Type className="h-3.5 w-3.5" />
+                Font Builder
+              </button>
             </nav>
 
             <button
@@ -427,6 +441,10 @@ export default function App() {
       <main className="mx-auto max-w-7xl space-y-4 px-4 py-4 sm:px-6">
         <div className={appMode === 'wallpaper' ? '' : 'hidden'}>
           <WallpaperConverter />
+        </div>
+
+        <div className={appMode === 'font' ? '' : 'hidden'}>
+          <FontBuilder />
         </div>
 
         <div className={appMode === 'files' ? 'space-y-4' : 'hidden'}>
