@@ -26,14 +26,14 @@ export function ReaderPicker({ reader, onChange, withFirmware }: ReaderPickerPro
 
   return (
     <label className="flex min-w-0 flex-1 items-center gap-2 text-sm lg:flex-none">
-      <span className="font-semibold">Reader</span>
+      <span className="text-mute">Reader</span>
       <select
         value={value}
         onChange={(e) => {
           const [deviceId, firmware] = e.target.value.split('/');
           onChange({ ...reader, deviceId, firmware: (firmware as MetalioFirmware | undefined) ?? reader.firmware });
         }}
-        className="h-10 min-w-0 flex-1 border border-edge bg-field px-2 text-ellipsis lg:h-[34px] lg:w-[300px]"
+        className="h-10 min-w-0 flex-1 rounded-md border border-line bg-field px-2.5 font-semibold text-ellipsis lg:w-[310px]"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -46,10 +46,14 @@ export function ReaderPicker({ reader, onChange, withFirmware }: ReaderPickerPro
 }
 
 /** Size of a screen that is not on the list. */
-export function CustomScreen({ reader, onChange }: Omit<ReaderPickerProps, 'withFirmware'>) {
+export function CustomScreen({
+  reader,
+  onChange,
+  wide,
+}: Omit<ReaderPickerProps, 'withFirmware'> & { wide?: boolean }) {
   if (reader.deviceId !== 'custom') return null;
   return (
-    <section aria-label="Size of your screen" className="mb-4 grid grid-cols-3 gap-2 lg:grid-cols-2">
+    <section aria-label="Size of your screen" className={`grid grid-cols-3 gap-2 ${wide ? '' : 'mb-4 lg:grid-cols-2'}`}>
       <NumberField
         label="Width, pixels"
         min={120}

@@ -30,8 +30,8 @@ export const PageStrip = memo(function PageStrip({
                 aria-label={`Show page ${i + 1}`}
                 aria-current={active || undefined}
                 onClick={() => onShow(page.id)}
-                className={`w-full p-1 text-center text-[13px] ${
-                  active ? 'bg-chosen text-chosen-ink' : 'text-mute'
+                className={`w-full rounded-sm p-1 text-center text-[13px] ${
+                  active ? 'bg-chosen font-semibold text-chosen-ink' : 'text-mute hover:bg-hover'
                 }`}
               >
                 <img
@@ -39,7 +39,7 @@ export const PageStrip = memo(function PageStrip({
                   alt=""
                   decoding="async"
                   style={{ rotate: `${page.extraRotation}deg` }}
-                  className={`block h-20 w-full bg-white object-contain grayscale lg:h-28 ${page.included ? '' : 'opacity-30'}`}
+                  className={`block h-20 w-full rounded-xs bg-white object-contain grayscale lg:h-28 ${page.included ? '' : 'opacity-30'}`}
                 />
                 {i + 1}
                 {page.isCover && <span className="hidden lg:inline">, cover</span>}

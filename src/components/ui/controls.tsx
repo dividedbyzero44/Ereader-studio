@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 
@@ -14,10 +15,12 @@ export function Hint({ children }: { children: ReactNode }) {
 }
 
 const LABEL = 'mb-1.5 block text-sm font-semibold';
-const BOX =
-  'relative flex flex-1 flex-col justify-center border px-2.5 py-2 text-sm leading-tight';
-const BOX_ON = 'z-[1] border-chosen bg-chosen font-semibold text-chosen-ink';
-const BOX_OFF = 'border-edge bg-field hover:z-[1] hover:border-ink';
+/** One of a row of short choices. */
+const PILL = 'flex flex-1 flex-col justify-center rounded-sm py-2 text-center text-sm leading-tight font-semibold';
+/** A choice with an explanation, as a card of its own. */
+const CARD = 'relative flex flex-1 flex-col justify-center gap-0.5 rounded-md border px-3.5 py-2.5 text-sm leading-tight font-semibold';
+const CARD_ON = 'border-chosen bg-soft inset-ring-1 inset-ring-chosen';
+const CARD_OFF = 'border-line bg-field hover:border-chosen';
 
 export interface Option<T extends string> {
   value: T;
@@ -39,7 +42,7 @@ interface ChoiceProps<T extends string> {
   stacked?: boolean;
 }
 
-/** One of a few: joined boxes with real radio buttons. */
+/** One of a few: boxes in a row, or cards below each other, with real radio buttons. */
 export function Choice<T extends string>({
   label,
   value,
@@ -55,14 +58,16 @@ export function Choice<T extends string>({
   return (
     <fieldset disabled={disabled} className={compact && !wrap ? 'shrink-0' : 'min-w-0'}>
       <legend className={hideLabel ? 'sr-only' : LABEL}>{label}</legend>
-      <div className={`flex ${stacked ? 'flex-col' : wrap ? 'flex-wrap gap-y-1' : ''}`}>
-        {options.map((o, i) => {
+      <div
+        className={`flex ${stacked ? 'flex-col gap-2' : `gap-1 rounded-md bg-field p-1 ${wrap ? 'flex-wrap' : ''}`}`}
+      >
+        {options.map((o) => {
           const on = o.value === value;
           return (
             <label
               key={o.value}
-              className={`choice relative flex min-w-0 ${compact ? 'shrink-0 grow basis-auto whitespace-nowrap' : 'flex-1'} ${
-                i > 0 ? (stacked ? '-mt-px' : '-ml-px') : ''
+              className={`choice relative flex min-w-0 ${
+                compact ? 'shrink-0 grow basis-auto whitespace-nowrap' : 'flex-1'
               }`}
             >
               <input
@@ -73,13 +78,15 @@ export function Choice<T extends string>({
                 onChange={() => onChange(o.value)}
               />
               <span
-                className={`${BOX} ${compact ? 'text-center' : ''} ${
-                  on ? BOX_ON : disabled ? 'border-edge bg-field text-mute' : BOX_OFF
-                }`}
+                className={
+                  stacked
+                    ? `${CARD} ${on ? CARD_ON : CARD_OFF}`
+                    : `${PILL} ${wrap ? 'px-1.5' : 'px-2.5'} ${on ? 'bg-chosen text-chosen-ink' : disabled ? 'text-mute' : 'hover:bg-hover'}`
+                }
               >
                 {o.label}
                 {o.hint && (
-                  <span className={`text-[13px] font-normal ${on ? '' : 'text-mute'}`}>{o.hint}</span>
+                  <span className={`text-[13px] font-normal ${on && !stacked ? '' : 'text-mute'}`}>{o.hint}</span>
                 )}
               </span>
             </label>
@@ -90,26 +97,24 @@ export function Choice<T extends string>({
   );
 }
 
-/** One box of a choice where several may be on. */
+/** One card of a choice where several may be on. */
 export function ToggleBox({
   label,
   hint,
   checked,
   onChange,
-  joined,
 }: {
   label: string;
   hint?: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
-  joined?: boolean;
 }) {
   return (
-    <label className={`choice relative flex ${joined ? '-mt-px' : ''}`}>
+    <label className="choice relative flex">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span className={`${BOX} ${checked ? BOX_ON : BOX_OFF}`}>
+      <span className={`${CARD} ${checked ? CARD_ON : CARD_OFF}`}>
         {label}
-        {hint && <span className={`text-[13px] font-normal ${checked ? '' : 'text-mute'}`}>{hint}</span>}
+        {hint && <span className="text-[13px] font-normal text-mute">{hint}</span>}
       </span>
     </label>
   );
@@ -132,7 +137,7 @@ export function Check({ label, hint, checked, onChange, disabled, indent }: Chec
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-px h-5 w-5 shrink-0"
+        className="check mt-px h-5 w-5 shrink-0"
       />
       <span className="min-w-0">
         {label}
@@ -187,13 +192,14 @@ export function Slider({
         disabled={disabled}
         aria-valuetext={format(value)}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="block h-7 w-full"
+        style={{ '--at': (value - min) / (max - min) } as CSSProperties}
+        className="slider block h-7 w-full"
       />
     </div>
   );
 }
 
-const FIELD = 'h-10 w-full min-w-0 border border-edge bg-field px-2.5 text-[15px] text-ink disabled:text-mute';
+const FIELD = 'h-10 w-full min-w-0 rounded-md border border-edge bg-panel px-3 text-[15px] text-ink disabled:text-mute';
 
 interface SelectFieldProps<T extends string> {
   label: string;
@@ -326,14 +332,14 @@ export function NumberField({
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { icon?: LucideIcon };
 
 const BUTTON =
-  'inline-flex items-center justify-center gap-2 border text-[15px] font-semibold disabled:border-off disabled:bg-off disabled:text-off-ink';
+  'inline-flex items-center justify-center gap-2 rounded-md border text-[15px] font-semibold disabled:border-off disabled:bg-off disabled:text-off-ink';
 
 export function Button({ icon: Icon, className = '', children, ...rest }: ButtonProps) {
   return (
     <button
       type="button"
       {...rest}
-      className={`${BUTTON} min-h-10 border-edge bg-field px-3.5 py-2 enabled:hover:border-ink ${className}`}
+      className={`${BUTTON} min-h-10 border-edge bg-panel px-3.5 py-2 enabled:hover:border-chosen enabled:hover:bg-soft ${className}`}
     >
       {Icon && <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />}
       {children}
@@ -347,7 +353,7 @@ export function MainButton({ icon: Icon, className = '', children, ...rest }: Bu
     <button
       type="button"
       {...rest}
-      className={`${BUTTON} min-h-11 border-chosen bg-chosen px-5 py-2.5 text-chosen-ink enabled:hover:opacity-90 ${className}`}
+      className={`${BUTTON} min-h-11 border-chosen bg-chosen px-5 py-2.5 font-bold text-chosen-ink enabled:hover:brightness-90 ${className}`}
     >
       {Icon && <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />}
       {children}
@@ -360,14 +366,11 @@ export function IconButton({
   label,
   className = '',
   filled,
-  plain,
   ...rest
 }: Omit<ButtonProps, 'icon' | 'children'> & {
   icon: LucideIcon;
   label: string;
   filled?: boolean;
-  /** On a dark box: take the color of the text around it. */
-  plain?: boolean;
 }) {
   return (
     <button
@@ -375,11 +378,9 @@ export function IconButton({
       title={label}
       aria-label={label}
       {...rest}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center disabled:opacity-35 lg:h-[34px] lg:w-[34px] ${
-        plain ? '' : 'text-mute enabled:hover:bg-hover enabled:hover:text-ink'
-      } ${className}`}
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-sm text-mute enabled:hover:bg-hover enabled:hover:text-ink disabled:opacity-35 lg:h-[34px] lg:w-[34px] ${className}`}
     >
-      <Icon aria-hidden="true" className={`h-[18px] w-[18px] ${filled ? 'fill-current' : ''}`} />
+      <Icon aria-hidden="true" className={`h-[18px] w-[18px] ${filled ? 'fill-current text-chosen' : ''}`} />
     </button>
   );
 }
@@ -407,7 +408,7 @@ export function TextButton({ className = '', ...rest }: ButtonHTMLAttributes<HTM
     <button
       type="button"
       {...rest}
-      className={`py-0.5 text-left font-semibold underline underline-offset-[3px] disabled:no-underline disabled:opacity-60 ${className}`}
+      className={`py-0.5 text-left font-semibold text-chosen underline underline-offset-[3px] disabled:no-underline disabled:opacity-60 ${className}`}
     />
   );
 }
@@ -416,7 +417,7 @@ export function Note({ kind = 'info', children }: { kind?: 'info' | 'warning'; c
   const Icon = kind === 'info' ? Info : TriangleAlert;
   return (
     <div
-      className={`flex gap-2.5 px-3 py-2.5 text-sm ${kind === 'info' ? 'bg-hover' : 'bg-warn text-warn-ink'}`}
+      className={`flex gap-2.5 rounded-md px-3.5 py-3 text-sm ${kind === 'info' ? 'bg-soft' : 'bg-warn text-warn-ink'}`}
     >
       <Icon aria-hidden="true" className="mt-px h-[18px] w-[18px] shrink-0" />
       <div className="min-w-0 break-words">{children}</div>
@@ -435,11 +436,11 @@ export function Fold({ title, hint, children }: { title: string; hint?: string; 
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2.5 py-3 text-left font-semibold"
+        className="flex w-full items-center gap-2.5 rounded-sm py-3 text-left font-semibold"
       >
         <ChevronDown
           aria-hidden="true"
-          className={`h-[18px] w-[18px] shrink-0 ${open ? 'rotate-180' : ''}`}
+          className={`h-[18px] w-[18px] shrink-0 text-chosen ${open ? 'rotate-180' : ''}`}
         />
         <span>
           {title}
@@ -461,9 +462,9 @@ export function Progress({ label, value }: { label: string; value: number }) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value)}
-      className="h-2.5 w-full border border-edge bg-field"
+      className="h-2.5 w-full overflow-hidden rounded-xs bg-hover"
     >
-      <div className="h-full bg-chosen" style={{ width: `${value}%` }} />
+      <div className="h-full rounded-xs bg-chosen" style={{ width: `${value}%` }} />
     </div>
   );
 }
@@ -487,8 +488,8 @@ export function ToolToggle({
       aria-label={label}
       title={label}
       onClick={() => onChange(!on)}
-      className={`flex h-10 min-w-10 items-center justify-center gap-1.5 border px-2 text-[13px] lg:h-[34px] ${
-        on ? 'border-chosen bg-chosen text-chosen-ink' : 'border-edge bg-field hover:border-ink'
+      className={`flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold lg:h-9 ${
+        on ? 'bg-chosen text-chosen-ink' : 'bg-field hover:bg-hover'
       }`}
     >
       <Icon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />

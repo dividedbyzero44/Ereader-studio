@@ -127,7 +127,7 @@ function FramingGroup({ settings, active, count, onChange, onFrame, onFrameAll }
               aria-label={`Move ${name}`}
               title={`Move ${name}`}
               onClick={() => onFrame((now) => ({ panX: now.panX + x * MOVE_STEP, panY: now.panY + y * MOVE_STEP }))}
-              className="flex h-10 w-11 items-center justify-center border border-edge bg-field enabled:hover:border-ink disabled:opacity-50"
+              className="flex h-10 w-11 items-center justify-center rounded-md border border-edge bg-panel enabled:hover:border-chosen enabled:hover:bg-soft disabled:opacity-50"
             >
               <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
             </button>
@@ -198,7 +198,7 @@ function Background({ color, onChange }: { color: string; onChange: (color: stri
               <input type="radio" name={name} checked={on} onChange={() => onChange(b.color)} aria-label={b.name} />
               <span
                 style={{ backgroundColor: b.color }}
-                className={`relative block h-10 w-10 border ${on ? 'border-white ring-3 ring-chosen' : 'border-edge'}`}
+                className={`relative block h-10 w-10 rounded-sm border ${on ? 'border-white ring-3 ring-chosen' : 'border-edge'}`}
               />
             </label>
           );
@@ -209,7 +209,7 @@ function Background({ color, onChange }: { color: string; onChange: (color: stri
             type="color"
             value={color}
             onChange={(e) => onChange(e.target.value)}
-            className="h-10 w-11 border border-edge bg-field p-0.5"
+            className="h-10 w-11 rounded-sm border border-edge bg-panel p-0.5"
           />
         </label>
       </div>
@@ -248,7 +248,7 @@ function Align({
                   onChange={() => onChange(column, row)}
                 />
                 <span
-                  className={`relative block h-9 w-10 border ${on ? 'border-chosen bg-chosen' : 'border-edge bg-field hover:border-ink'}`}
+                  className={`relative block h-9 w-10 rounded-sm border ${on ? 'border-chosen bg-chosen' : 'border-edge bg-panel hover:border-chosen hover:bg-soft'}`}
                 />
               </label>
             );

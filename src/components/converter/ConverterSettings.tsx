@@ -119,7 +119,7 @@ function FormatGroup({ settings, reader, documents, onChange, onReaderChange }: 
         />
       )}
 
-      <fieldset>
+      <fieldset className="space-y-2">
         <legend className="mb-1.5 text-sm font-semibold">File type</legend>
         <ToggleBox
           label="EPUB"
@@ -128,7 +128,6 @@ function FormatGroup({ settings, reader, documents, onChange, onReaderChange }: 
           onChange={(on) => onChange({ outputFormats: { epub: on, xtc } })}
         />
         <ToggleBox
-          joined
           label={extension}
           hint="For Xteink, and Metalio with stock firmware."
           checked={xtc}

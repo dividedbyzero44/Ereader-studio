@@ -23,12 +23,21 @@ interface JobBarProps {
   /** True while files are being converted. */
   running: boolean;
   onRunningChange: (running: boolean) => void;
+  /** The finished files; they stay until the user closes them or converts again. */
+  result: QueueResult | null;
+  onResultChange: (result: QueueResult | null) => void;
 }
 
 /** The line at the bottom: what will be made, the main button, progress, and the finished files. */
-export function JobBar({ documents, settings, running, onRunningChange }: JobBarProps) {
+export function JobBar({
+  documents,
+  settings,
+  running,
+  onRunningChange,
+  result,
+  onResultChange: setResult,
+}: JobBarProps) {
   const [progress, setProgress] = useState<ConversionProgress | null>(null);
-  const [result, setResult] = useState<QueueResult | null>(null);
   const abort = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -133,7 +142,7 @@ function Running({
         <img
           src={progress.previewDataUrl}
           alt="Page being converted"
-          className="max-h-40 max-w-32 border border-edge bg-white lg:max-h-52"
+          className="max-h-40 max-w-32 rounded-xs border border-line bg-white lg:max-h-52"
         />
       )}
       <div className="min-w-0 flex-1 space-y-2">

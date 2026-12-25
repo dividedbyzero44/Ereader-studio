@@ -6,7 +6,7 @@ import { outputCount, plural } from '../../lib/pageCounts';
 import { isTextBook } from '../../lib/readerRules';
 import type { ConversionSettings, QueuedDocument } from '../../types/converter';
 import { IconButton } from '../ui/controls';
-import { DropButton, SideTitle } from '../ui/layout';
+import { FileButton, SideTitle } from '../ui/layout';
 
 const TYPE_NAMES: Record<QueuedDocument['type'], string> = {
   pdf: 'PDF',
@@ -72,21 +72,19 @@ export const FileList = memo(function FileList({
         <p className="text-sm text-mute">No files yet.</p>
       ) : (
         <>
-          <ul>
+          <ul className="space-y-1.5">
             {documents.map((doc) => {
               const active = doc.id === activeId;
               return (
                 <li
                   key={doc.id}
-                  className={`flex items-center border-t border-l-[3px] border-t-line pl-2 ${
-                    active ? 'border-l-chosen bg-hover' : 'border-l-transparent'
-                  }`}
+                  className={`flex items-center rounded-md pr-1 ${active ? 'bg-soft' : 'hover:bg-hover'}`}
                 >
                   <button
                     type="button"
                     aria-current={active || undefined}
                     onClick={() => onOpen(doc.id)}
-                    className="min-w-0 flex-1 py-2 text-left"
+                    className="min-w-0 flex-1 rounded-md py-2.5 pl-3 text-left"
                   >
                     <span className="block text-sm font-semibold break-words">{doc.title}</span>
                     <span className="block text-[13px] leading-snug break-words text-mute">
@@ -103,7 +101,9 @@ export const FileList = memo(function FileList({
               );
             })}
           </ul>
-          <DropButton title="Add files" accept={DOCUMENT_ACCEPT} multiple onFiles={onAdd} />
+          <FileButton small accept={DOCUMENT_ACCEPT} multiple onFiles={onAdd}>
+            Add files
+          </FileButton>
         </>
       )}
     </section>

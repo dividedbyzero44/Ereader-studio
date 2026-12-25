@@ -84,7 +84,7 @@ const PageCard = memo(function PageCard({
         aria-current={active || undefined}
         onClick={() => actions.show(page.id)}
         style={{ aspectRatio: ratio }}
-        className={`flex w-full items-center justify-center overflow-hidden border border-edge bg-white ${
+        className={`flex w-full items-center justify-center overflow-hidden rounded-xs border border-edge bg-white ${
           active ? 'ring-3 ring-chosen' : ''
         }`}
       >

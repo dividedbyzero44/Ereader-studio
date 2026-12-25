@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /*
- * Colors: black, white and gray only, so nothing around a page changes how its grays look.
+ * Colors: white and a light sky blue, blue for what is chosen, one yellow sun on the start pages.
+ * Next to a page only the pale blue of --bench shows, so its grays can still be judged.
  * Components use the names below (bg-panel, text-mute ...); light and dark differ only here.
  */
 @theme inline {
@@ -15,6 +16,7 @@
   --color-edge: var(--edge);
   --color-field: var(--field);
   --color-hover: var(--hover);
+  --color-soft: var(--soft);
   --color-chosen: var(--chosen);
   --color-chosen-ink: var(--chosen-ink);
   --color-off: var(--off);
@@ -28,56 +30,59 @@
 }
 
 @theme {
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+  --radius-*: initial;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-xl: 22px;
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
 }
 
 :root {
   color-scheme: light;
-  --panel: #efefed;
-  --ink: #171716;
-  --mute: #565653;
-  --line: #d6d6d2;
-  --edge: #85857f;
-  --field: #fbfbfa;
-  --hover: #e2e2df;
-  --chosen: #1e1e1d;
+  --panel: #ffffff;
+  --ink: #13233f;
+  --mute: #4c5c78;
+  --line: #dbe5f3;
+  --edge: #7c93b8;
+  --field: #f1f6fd;
+  --hover: #e6effb;
+  --soft: #e3edff;
+  --chosen: #1b5fe3;
   --chosen-ink: #ffffff;
-  --off: #d9d9d5;
-  --off-ink: #5d5d59;
-  --focus: #0a63cc;
-  --bad: #a8231b;
-  --warn: #ffe9a8;
-  --warn-ink: #3f2f00;
-  --bench: #bdbdb9;
-  --bench-ink: #171716;
+  --off: #e4ebf5;
+  --off-ink: #56657f;
+  --focus: #13233f;
+  --bad: #b3261e;
+  --warn: #fff0c2;
+  --warn-ink: #4a3500;
+  --bench: #dcebfb;
+  --bench-ink: #13233f;
+  --sun: #ffc62e;
+  --frame: #20242c;
 }
 
 html.dark {
   color-scheme: dark;
-  --panel: #1f1f1e;
-  --ink: #ededea;
-  --mute: #aeaea9;
-  --line: #363634;
-  --edge: #7b7b76;
-  --field: #2a2a28;
-  --hover: #323230;
-  --chosen: #ededea;
-  --chosen-ink: #151514;
-  --off: #353533;
-  --off-ink: #a2a29c;
-  --focus: #74b7ff;
-  --bad: #ff9d92;
-  --warn: #413511;
-  --warn-ink: #ffe49c;
-  --bench: #0f0f0e;
-  --bench-ink: #ededea;
+  --panel: #16233c;
+  --ink: #eaf1fc;
+  --mute: #aebdd7;
+  --line: #2a3c5e;
+  --edge: #6f86ad;
+  --field: #1f2f4d;
+  --hover: #283c60;
+  --soft: #24406f;
+  --chosen: #82b3ff;
+  --chosen-ink: #0c1a33;
+  --off: #26344f;
+  --off-ink: #a9b7d0;
+  --focus: #ffc62e;
+  --bad: #ffa79d;
+  --warn: #4a3a10;
+  --warn-ink: #ffe6a3;
+  --bench: #0e1830;
+  --bench-ink: #eaf1fc;
+  --frame: #33425f;
 }
 
 @layer base {
@@ -86,6 +91,10 @@ html.dark {
     color: var(--ink);
     font-size: 15px;
     line-height: 1.4;
+  }
+
+  h2 {
+    font-family: "Segoe UI Variable Display", var(--font-sans);
   }
 
   button:not(:disabled),
@@ -114,7 +123,100 @@ html.dark {
   }
 }
 
-/* A choice shown as joined boxes; the real radio button or checkbox lies on top of its box. */
+/* A check box with round corners; the hook takes the color of text on blue in both themes. */
+.check {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--edge);
+  border-radius: 6px;
+  background: var(--panel);
+}
+
+.check:checked {
+  border-color: var(--chosen);
+  background: var(--chosen);
+}
+
+.check:checked::before {
+  content: '';
+  width: 11px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid var(--chosen-ink);
+  border-width: 0 0 2.5px 2.5px;
+  rotate: -45deg;
+}
+
+.check:disabled {
+  opacity: 0.55;
+}
+
+/* A slider: the part up to the knob is blue. --at is its place, 0 to 1. */
+.slider {
+  --thumb: 22px;
+  --fill: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at));
+  appearance: none;
+  background: transparent;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--chosen) var(--fill), var(--line) var(--fill));
+}
+
+.slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(to right, var(--chosen) var(--fill), var(--line) var(--fill));
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  margin-top: -7px;
+  border: 5px solid var(--chosen);
+  border-radius: 50%;
+  background: var(--panel);
+}
+
+.slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 5px solid var(--chosen);
+  border-radius: 50%;
+  background: var(--panel);
+}
+
+.slider:focus-visible {
+  border-radius: 8px;
+}
+
+.slider:disabled {
+  opacity: 0.45;
+}
+
+@media (forced-colors: active) {
+  .check,
+  .slider,
+  .slider::-webkit-slider-thumb {
+    appearance: auto;
+  }
+  .check:checked::before {
+    content: none;
+  }
+}
+
+/* What lies on the light blue around a page: its controls are white there. */
+.on-bench {
+  --field: var(--panel);
+  --line: var(--panel);
+}
+
+/* A choice shown as boxes; the real radio button or checkbox lies on top of its box. */
 .choice > input {
   position: absolute;
   inset: 0;
@@ -202,7 +304,8 @@ html.dark {
   --trim-y: 46px;
   position: relative;
   padding: 14px 14px 32px;
-  background: #2b2b2a;
+  border-radius: 24px;
+  background: var(--frame);
 }
 
 .stage-reader.framed::after {
@@ -213,7 +316,8 @@ html.dark {
   width: 44px;
   height: 4px;
   margin-left: -22px;
-  background: #8a8a87;
+  border-radius: 2px;
+  background: #8b93a3;
 }
 
 .stage-reader.real-size {
@@ -252,4 +356,111 @@ html.dark {
 .page-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 150px auto 330px;
+}
+
+/*
+ * The start page of a tool: words on the left, a picture of the result on the right.
+ * Everything in the picture is measured in parts of its width (cqw), so it only grows and shrinks.
+ */
+.start {
+  position: relative;
+  display: grid;
+  flex: 1;
+  gap: 28px;
+  overflow: hidden;
+  padding: 28px 18px 0;
+  background: var(--bench);
+  color: var(--bench-ink);
+}
+
+.start-words {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 36rem;
+  margin: 0 auto;
+}
+
+.start-art {
+  position: relative;
+  container-type: inline-size;
+  justify-self: center;
+  width: min(100%, 24rem);
+  height: 21rem;
+}
+
+.start-art > * {
+  position: absolute;
+}
+
+.start-sun {
+  top: 22cqw;
+  left: 26cqw;
+  width: 112cqw;
+  height: 112cqw;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.art-main {
+  top: 2cqw;
+  left: 34cqw;
+  width: 62cqw;
+  rotate: 3deg;
+}
+
+.art-reader {
+  padding: 2cqw 2cqw 5.6cqw;
+  border-radius: 4cqw;
+  background: var(--frame);
+  box-shadow: 0 3cqw 7cqw #13233f2e;
+}
+
+.art-screen {
+  position: relative;
+  aspect-ratio: 684 / 1216;
+  overflow: hidden;
+  border-radius: 1cqw;
+  background: #ffffff;
+  color: #000000;
+}
+
+.art-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.art-card {
+  border: 1.1cqw solid #ffffff;
+  border-radius: 1.6cqw;
+  background: #ffffff;
+  box-shadow: 0 1.6cqw 4.4cqw #13233f2e;
+}
+
+.art-card > img {
+  display: block;
+  width: 100%;
+  border-radius: 0.6cqw;
+}
+
+@media (min-width: 64rem) {
+  .start {
+    grid-template-columns: minmax(0, 40rem) minmax(0, 34.4rem);
+    justify-content: center;
+    align-items: safe center;
+    align-content: safe center;
+    gap: 48px;
+    min-height: 0;
+    overflow: hidden auto;
+    padding: 28px 40px 28px clamp(32px, 6vw, 110px);
+  }
+  .start-words {
+    margin: 0;
+  }
+  .start-art {
+    width: min(100%, 34rem, calc((100dvh - 8rem) * 0.8));
+    height: auto;
+    aspect-ratio: 100 / 122;
+  }
 }

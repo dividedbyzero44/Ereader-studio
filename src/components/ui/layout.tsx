@@ -1,5 +1,6 @@
-import { Plus, Upload } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
+import { MainButton } from './controls';
 
 const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types).includes('Files');
 
@@ -10,8 +11,10 @@ interface BenchProps {
   middle: ReactNode;
   /** The middle shows a picture that belongs to the settings: keep it in view on a phone. */
   pinned?: boolean;
-  /** Nothing is loaded yet: on a phone the drop area comes before everything else. */
-  empty?: boolean;
+  /** Nothing is loaded yet: this page shows instead of the table. */
+  start?: ReactNode;
+  /** The bar still has something for the user, so it stays under the start page. */
+  keepBar?: boolean;
   settings: ReactNode;
   bar: ReactNode;
   onFiles: (files: File[]) => void;
@@ -21,8 +24,9 @@ interface BenchProps {
  * The light table shared by all tools: material on the left, the work in the middle,
  * settings on the right, the result at the bottom. Files can be dropped anywhere on it.
  */
-export function Bench({ name, hidden, side, middle, pinned, empty, settings, bar, onFiles }: BenchProps) {
+export function Bench({ name, hidden, side, middle, pinned, start, keepBar, settings, bar, onFiles }: BenchProps) {
   const [dropping, setDropping] = useState(false);
+  const started = !start;
   return (
     <main
       aria-label={name}
@@ -41,29 +45,35 @@ export function Bench({ name, hidden, side, middle, pinned, empty, settings, bar
         setDropping(false);
         if (e.dataTransfer.files.length) onFiles(Array.from(e.dataTransfer.files));
       }}
-      className={`${hidden ? '' : 'bench'} flex-1 ${dropping ? 'outline-4 -outline-offset-4 outline-focus' : ''}`}
+      className={`${hidden ? '' : started ? 'bench' : 'flex min-h-0 flex-col'} relative flex-1`}
     >
-      <aside
-        className={`bench-side border-b border-edge p-3.5 lg:order-none lg:overflow-y-auto lg:border-r lg:border-b-0 ${
-          empty ? 'order-2' : ''
-        }`}
-      >
+      {dropping && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-2 z-40 rounded-xl border-4 border-dashed border-chosen"
+        />
+      )}
+      {start}
+      <aside hidden={!started} className="bench-side p-3.5 lg:overflow-y-auto">
         {side}
       </aside>
       <section
-        className={`bench-middle flex min-h-0 min-w-0 flex-col border-b border-edge bg-bench text-bench-ink lg:order-none lg:border-b-0 ${
-          empty ? 'order-1' : ''
-        } ${pinned ? 'bench-pinned h-[40vh] min-h-64 lg:h-auto' : ''}`}
+        hidden={!started}
+        className={`bench-middle flex min-h-0 min-w-0 flex-col bg-bench text-bench-ink ${pinned ? 'bench-pinned h-[40vh] min-h-64 lg:h-auto' : ''}`}
       >
         {middle}
       </section>
       <aside
         aria-label="Settings"
-        className="bench-settings order-3 flex min-h-0 flex-col border-edge lg:order-none lg:border-l"
+        hidden={!started}
+        className="bench-settings flex min-h-0 flex-col"
       >
         {settings}
       </aside>
-      <footer className="bench-bar sticky bottom-0 z-20 order-4 border-t border-edge bg-panel lg:static">
+      <footer
+        hidden={!started && !keepBar}
+        className="bench-bar sticky bottom-0 z-20 border-t border-line bg-panel lg:static"
+      >
         {bar}
       </footer>
     </main>
@@ -98,15 +108,15 @@ export function Tabs<T extends string>({
 }) {
   return (
     <>
-      <div role="group" aria-label="Groups of settings" className="flex shrink-0 border-b border-edge">
+      <div role="group" aria-label="Groups of settings" className="mx-4 mt-4 flex shrink-0 gap-1 rounded-md bg-field p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             aria-pressed={active === t.id}
             onClick={() => onChange(t.id)}
-            className={`flex-1 border-r border-line px-1 py-3.5 text-center text-sm font-semibold last:border-r-0 focus-visible:-outline-offset-4 ${
-              active === t.id ? 'bg-chosen text-chosen-ink' : 'text-mute hover:text-ink'
+            className={`min-h-9 flex-1 rounded-sm px-1 py-2 text-center text-sm font-semibold ${
+              active === t.id ? 'bg-chosen text-chosen-ink' : 'text-mute hover:bg-hover hover:text-ink'
             }`}
           >
             {t.label}
@@ -118,21 +128,20 @@ export function Tabs<T extends string>({
   );
 }
 
-interface DropButtonProps {
-  title: string;
-  hint?: ReactNode;
+interface FileButtonProps {
   accept: string;
   multiple?: boolean;
   disabled?: boolean;
-  /** The first thing on an empty table, or a small button beside a list. */
-  large?: boolean;
+  /** A quiet button beside a list instead of the main one. */
+  small?: boolean;
   onFiles: (files: File[]) => void;
+  children: ReactNode;
 }
 
 /** A real button for choosing files, so it works with the keyboard and a screen reader too. */
-export function DropButton({ title, hint, accept, multiple, disabled, large, onFiles }: DropButtonProps) {
+export function FileButton({ accept, multiple, disabled, small, onFiles, children }: FileButtonProps) {
   const input = useRef<HTMLInputElement>(null);
-  const Icon = large ? Upload : Plus;
+  const choose = () => input.current?.click();
   return (
     <>
       <input
@@ -148,27 +157,26 @@ export function DropButton({ title, hint, accept, multiple, disabled, large, onF
           e.target.value = '';
         }}
       />
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => input.current?.click()}
-        className={
-          large
-            ? 'flex w-full max-w-[560px] flex-col items-center justify-center gap-3.5 bg-white px-5 py-9 text-center text-black outline-1 outline-black hover:outline-4 focus-visible:outline-4 focus-visible:outline-focus lg:min-h-[330px]'
-            : 'flex w-full items-center gap-2 border border-dashed border-edge bg-field px-2.5 py-2.5 text-left text-sm font-semibold enabled:hover:border-ink disabled:text-mute'
-        }
-      >
-        <Icon aria-hidden="true" className={`shrink-0 ${large ? 'h-9 w-9' : 'h-[18px] w-[18px]'}`} />
-        <span>
-          <span className={large ? 'block text-[22px] leading-tight font-bold lg:text-[26px]' : ''}>{title}</span>
-          {hint && <span className="mt-2 block text-[15px] text-[#55554f]">{hint}</span>}
-        </span>
-      </button>
+      {small ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={choose}
+          className="mt-1 flex w-full items-center gap-2 rounded-md px-2.5 py-2.5 text-left text-sm font-bold text-chosen enabled:hover:bg-hover disabled:text-mute"
+        >
+          <Plus aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+          {children}
+        </button>
+      ) : (
+        <MainButton disabled={disabled} onClick={choose} className="min-h-12 px-7 text-base">
+          {children}
+        </MainButton>
+      )}
     </>
   );
 }
 
-/** The middle of an empty table. */
+/** A message in the middle of the table. */
 export function EmptyMiddle({ children }: { children: ReactNode }) {
   return <div className="flex flex-1 items-center justify-center p-5">{children}</div>;
 }

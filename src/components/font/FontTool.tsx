@@ -18,7 +18,8 @@ import {
   TextField,
   useKeepFocus,
 } from '../ui/controls';
-import { Bench, DropButton, EmptyMiddle, SideTitle, Tabs } from '../ui/layout';
+import { Bench, FileButton, SideTitle, Tabs } from '../ui/layout';
+import { ArtReader, Start } from '../ui/Start';
 
 const FONT_ACCEPT = '.ttf,.otf,.woff,font/ttf,font/otf,font/woff';
 
@@ -45,7 +46,40 @@ export function FontTool({ hidden }: { hidden: boolean }) {
     <Bench
       name="Font pack"
       hidden={hidden}
-      empty={!loaded}
+      start={
+        !loaded && (
+          <Start
+            title="Read in your own font, with every letter you need"
+            text="Makes a font pack for Skelfih Reader: your font, already drawn at every reading size. The reader has no font work left when you open a book or turn a page."
+            button={reading ? 'Reading the font…' : 'Choose a font'}
+            hint={
+              <>
+                TTF, OTF or WOFF. Or drop it anywhere on this page.
+                <br />
+                It stays on this device.
+              </>
+            }
+            accept={FONT_ACCEPT}
+            disabled={reading}
+            onFiles={open}
+            steps={[
+              { title: 'Add a font', text: 'You see how much memory each size needs' },
+              { title: 'Pick the letters', text: 'Chinese, Japanese, Korean and more' },
+              { title: 'Copy the pack', text: 'One file for the /Fonts folder on the card' },
+            ]}
+            art={<FontArt />}
+          >
+            {loadError && (
+              <div role="alert">
+                <Note kind="warning">
+                  {font.fileName}: {loadError}
+                </Note>
+              </div>
+            )}
+            <NotNeeded />
+          </Start>
+        )
+      }
       onFiles={open}
       side={
         <>
@@ -56,7 +90,9 @@ export function FontTool({ hidden }: { hidden: boolean }) {
                 <b>{font.fileName}</b>
                 <Hint>{loaded.glyphCount.toLocaleString('en-US')} letter shapes in the file</Hint>
               </p>
-              <DropButton title="Choose another font" accept={FONT_ACCEPT} disabled={busy} onFiles={open} />
+              <FileButton small accept={FONT_ACCEPT} disabled={busy} onFiles={open}>
+                Choose another font
+              </FileButton>
               <TextField
                 label="Name on the e-reader"
                 value={font.packName}
@@ -66,9 +102,6 @@ export function FontTool({ hidden }: { hidden: boolean }) {
                 hint={`File: ${font.outputName}`}
               />
             </div>
-          )}
-          {!loaded && (
-            <p className="text-sm text-mute">{reading ? 'Reading the font…' : 'No font yet.'}</p>
           )}
           <div className="mt-4">
             <Fold title="What is a font pack?">
@@ -81,9 +114,9 @@ export function FontTool({ hidden }: { hidden: boolean }) {
         </>
       }
       middle={
-        loaded ? (
+        loaded && (
           <>
-            <div className="flex min-h-[52px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-line bg-panel px-2.5 py-1.5 text-ink lg:px-3.5">
+            <div className="flex on-bench min-h-[52px] flex-wrap items-center gap-x-4 gap-y-1 px-2.5 py-1.5 lg:px-3.5">
               <Choice<MiddleView>
                 label="Show"
                 hideLabel
@@ -111,33 +144,6 @@ export function FontTool({ hidden }: { hidden: boolean }) {
               )}
             </div>
           </>
-        ) : (
-          <EmptyMiddle>
-            <div className="w-full max-w-[560px] space-y-3">
-              {loadError && (
-                <div role="alert">
-                  <Note kind="warning">
-                    {font.fileName}: {loadError}
-                  </Note>
-                </div>
-              )}
-              <DropButton
-                large
-                disabled={reading}
-                title={reading ? 'Reading the font…' : 'Drop a font here'}
-                hint={
-                  <>
-                    or press to choose one: TTF, OTF or WOFF.
-                    <br />
-                    It becomes a font pack for Skelfih Reader.
-                  </>
-                }
-                accept={FONT_ACCEPT}
-                onFiles={open}
-              />
-              <NotNeeded />
-            </div>
-          </EmptyMiddle>
         )
       }
       settings={
@@ -154,6 +160,36 @@ export function FontTool({ hidden }: { hidden: boolean }) {
       }
       bar={<BuildBar font={font} building={building} />}
     />
+  );
+}
+
+function FontArt() {
+  return (
+    <>
+      <div className="art-card top-[6cqw] left-[3cqw] grid h-[34cqw] w-[34cqw] -rotate-9 place-items-center text-[19cqw] leading-none font-bold text-black">
+        Aa
+      </div>
+      <div className="art-card top-[66cqw] left-0 grid h-[34cqw] w-[34cqw] rotate-6 place-items-center text-[19cqw] leading-none text-black">
+        字
+      </div>
+      <div className="art-main">
+        <ArtReader>
+          <div className="space-y-[2.4cqw] p-[4cqw] leading-[1.35]">
+            <p className="text-[9cqw] font-bold">Reading</p>
+            <p className="text-[4.6cqw]">The lamp burned low, and still she turned one more page.</p>
+            <p lang="ja" className="text-[5.4cqw]">
+              もう一ページだけ、と彼女は言った。
+            </p>
+            <p lang="zh" className="text-[5.4cqw]">
+              她说：再读一页就睡。
+            </p>
+            <p lang="ko" className="text-[5.4cqw]">
+              한 쪽만 더 읽고 잘게.
+            </p>
+          </div>
+        </ArtReader>
+      </div>
+    </>
   );
 }
 
@@ -253,9 +289,9 @@ function SizesTable({ font }: { font: FontBuilderState }) {
                 <td>{p.letters.toLocaleString('en-US')}</td>
                 <td className={large ? 'text-bad' : ''}>
                   <span className="flex items-center gap-2.5 whitespace-nowrap">
-                    <span aria-hidden="true" className="h-2.5 flex-1 bg-hover">
+                    <span aria-hidden="true" className="h-2.5 flex-1 overflow-hidden rounded-xs bg-hover">
                       <span
-                        className={`block h-full ${large ? 'bg-bad' : 'bg-chosen'}`}
+                        className={`block h-full rounded-xs ${large ? 'bg-bad' : 'bg-chosen'}`}
                         style={{ width: `${(p.bytes / scale) * 100}%` }}
                       />
                     </span>
@@ -312,7 +348,7 @@ function FontSample({ built, languages }: { built: BuiltPack; languages: string[
         tabIndex={0}
         role="region"
         aria-label="Sample text"
-        className="overflow-auto border border-edge bg-white"
+        className="overflow-auto rounded-xs border border-line bg-white"
       >
         <canvas
           ref={canvas}

@@ -57,7 +57,7 @@ Keep these modules pure so Vitest can test them directly in Node:
 - `src/lib/conversionPipeline.ts` — Orchestrates batch conversion, lossless `.xtc`/`.xtch` → `.epub` passthrough, reflowable EPUB repacking, Comic EPUB Profile rendering (`eink-16gray`, `eink-4gray`, `eink-1bit`, `full-color`), and live progress previews.
 - `src/lib/fontRasterizer.ts`, `fontSample.ts`, `download.ts` — Drawing a font into a pack, drawing the sample from the finished pack, offering a file.
 - `src/hooks/` — What the tools know and do, without how it looks: `useDocuments.ts` (files and pages), `useWallpapers.ts`, `useFontBuilder.ts`.
-- `src/components/ui/` — `controls.tsx` (choice, check, slider, fields, buttons, notes, fold) and `layout.tsx` (`Bench`: the light table with its left side, middle, settings and bottom bar; `Tabs`; `DropButton`). **Use these instead of new markup.**
+- `src/components/ui/` — `controls.tsx` (choice, check, slider, fields, buttons, notes, fold) and `layout.tsx` (`Bench`: the light table with its left side, middle, settings and bottom bar; `Tabs`; `FileButton`) and `Start.tsx` (the start page of a tool; its pictures are in `src/assets/`). **Use these instead of new markup.**
 - `src/components/ReaderStage.tsx`, `ReaderPicker.tsx` — The reader's frame and screen in true proportions; choosing the reader and a custom size.
 - `src/components/converter/` — `ConverterTool`, `ConverterSettings`, `FileList`, `PageStrip`, `PageView` (original / reader), `PageGrid`, `JobBar` (convert, progress, results).
 - `src/components/wallpaper/`, `src/components/font/` — `WallpaperTool`, `WallpaperStage`, `WallpaperSettings`; `FontTool`.
@@ -89,8 +89,9 @@ Do **not** break any of these invariants when modifying encoders, pipelines, or 
    - In the **Wallpaper** tool, `keepOriginalTone: true` MUST skip brightness/contrast/gamma while keeping `depth`, `dithering`, `invert`, and `screenColor` (`grayscale`/`color`) fully functional.
    - `applyEinkSimulation` is **preview-only** and must never mutate or alter exported BMP/PNG pixels.
 7. **Interface rules**
-   - **Only black, white and gray** around a page (plus red for problems, yellow for warnings, blue for the focus ring), so nothing changes how the grays of a page look. Colors have names in `src/index.css` (`bg-panel`, `text-mute`, `bg-chosen` …) and differ between light and dark only there; Tailwind's own palette is switched off.
-   - All corners are **sharp (`0px`)**. Do not add `rounded-full` or `rounded-[...]`.
+   - **White, light sky blue, blue for what is chosen**, and one yellow sun on the start pages (plus red for problems, yellow for warnings). Around a page on the reader only the pale blue of `bg-bench` shows, so its grays can still be judged; no strong colors there. Colors have names in `src/index.css` (`bg-panel`, `text-mute`, `bg-chosen` …) and differ between light and dark only there; Tailwind's own palette is switched off.
+   - Corners are round, in four sizes: `rounded-xs` (pictures), `rounded-sm` (inside a box), `rounded-md` (buttons, fields, cards), `rounded-xl` (large panels). Do not add `rounded-[...]`.
+   - A tool without a file shows its **start page** (`Start`), nothing else. Whatever the user must still see there goes into it: problems with a file, the size fields of a custom screen, finished files (`keepBar`).
    - Dark theme is `html.dark` (saved under `localStorage` key `ereader-studio-theme`, set in `index.html` before the first paint). The reader's screen stays white paper in both themes.
    - **No format is ever added or changed silently.** Only a choice of the user (reader, firmware, file type) changes it, and the bottom bar always names it.
    - Few usual settings first; rare ones go into a `Fold`. Short, plain English in every text.

@@ -33,7 +33,9 @@ Words in **bold** are written on the screen exactly like this. Folders and file 
 
 ## The page at a glance
 
-![The start page: a large field for files in the middle, settings on the right](images/start.png)
+![The start page: what the tool does, the button for choosing files, and a picture of the result](images/start.png)
+
+Each tool starts with a page like this. Press its button, or drop files anywhere on the page. As soon as there is a file, you see this:
 
 - Top: the three tools, **Convert files**, **Wallpaper** and **Font pack**, then the **Reader**, then a button for the light or dark theme.
 - Left: your files or pictures.
@@ -41,7 +43,7 @@ Words in **bold** are written on the screen exactly like this. Folders and file 
 - Right: settings, in groups. The usual ones show first. Rare ones are folded behind a line with an arrow, such as **More page settings**.
 - Bottom: what will be made, and the main button.
 
-You can drop files anywhere on the page. On a phone or in a narrow window the parts stand below each other, the tools are called **Files**, **Wallpaper** and **Font**, and the buttons above the page show only signs.
+You can still drop more files anywhere on the page. On a phone or in a narrow window the parts stand below each other, the tools are called **Files**, **Wallpaper** and **Font**, and the buttons above the page show only signs.
 
 ![The page on a phone: the page picture on top, its settings below](images/phone.png)
 
@@ -86,7 +88,7 @@ Makes comics, scans and picture files fit the screen of your reader.
 ### Convert files, step by step
 
 1. Choose your **Reader** at the top.
-2. Press **Drop a comic, PDF or book here** and choose your files, or drop them on the page. More files: **Add files**.
+2. Press **Choose files**, or drop your files on the page. More files: **Add files**.
 3. Wait until the pages are read. The list on the left then shows how many pages the file has.
 4. Look at a few pages in the middle. Under **Pages**, check **Reading direction**. The start value is **Right to left**, for manga.
 5. If the picture is too light, too dark or has a gray background, open **Picture**.
@@ -221,7 +223,7 @@ Makes a picture for the sleep screen of your reader.
 ### Wallpaper, step by step
 
 1. Choose your **Reader** at the top.
-2. Press **Drop pictures here** and choose your pictures, or drop them on the page. More pictures: **Add pictures**.
+2. Press **Choose pictures**, or drop your pictures on the page. More pictures: **Add pictures**.
 3. Drag the picture in the middle until the right part shows, with the mouse or your finger. Change its size with **Zoom**.
 4. Each picture has its own framing. To use the same for all, press **Use this framing for all 3** (the number is the number of your pictures).
 5. Look at the grays. **Real size** shows the exact pixels. **Like paper** makes black and white softer, as on paper; it changes only this view, not the file.
@@ -292,7 +294,7 @@ Turns a font into a file for Skelfih Reader in which every letter is already dra
 
 ### Font pack, step by step
 
-1. Open **Font pack** and press **Drop a font here**. Choose a TTF, OTF or WOFF file. Use only fonts whose license allows it.
+1. Open **Font pack** and press **Choose a font**. It can be a TTF, OTF or WOFF file. Use only fonts whose license allows it.
 2. Under **Letters**, tick only the languages you read.
 3. Look at the table **Sizes and memory**. If a size is marked **large**, read [the part about memory](#chinese-japanese-and-korean-watch-the-memory).
 4. Change **Name on the e-reader** if you like. This is the name you will see on the reader.

@@ -81,13 +81,13 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:min-h-[600px]">
       {/* On a phone the name scrolls away; the tools and the reader stay. */}
-      <header className="sticky -top-7 z-30 border-b border-edge bg-panel lg:static">
-        <h1 className="flex h-7 items-end px-3.5 text-sm leading-tight font-bold lg:hidden">Ereader Studio</h1>
-        <div className="flex flex-wrap items-center lg:h-[52px] lg:flex-nowrap lg:pr-3.5">
-          <p aria-hidden="true" className="hidden w-60 px-3.5 text-base font-bold lg:max-xl:w-[200px] lg:block">
+      <header className="sticky -top-7 z-30 border-b border-line bg-panel lg:static">
+        <h1 className="flex h-7 items-end px-3.5 text-sm leading-tight font-bold lg:sr-only">Ereader Studio</h1>
+        <div className="flex flex-wrap items-center lg:h-16 lg:flex-nowrap lg:px-5">
+          <p aria-hidden="true" className="hidden pr-7 text-[19px] font-bold lg:block">
             Ereader Studio
           </p>
-          <nav aria-label="Tools" className="flex min-w-0 flex-1 lg:h-full lg:flex-none">
+          <nav aria-label="Tools" className="flex min-w-0 flex-1 gap-1 px-1.5 lg:flex-none lg:p-0">
             {TOOLS.map(({ id, name, short, icon: Icon }) => (
               <button
                 key={id}
@@ -98,7 +98,7 @@ export default function App() {
                   setTool(id);
                   window.scrollTo(0, 0);
                 }}
-                className={`flex h-11 min-w-0 flex-1 items-center justify-center gap-2 px-2 text-sm font-semibold focus-visible:-outline-offset-4 lg:h-full lg:flex-none lg:px-3.5 ${
+                className={`my-0.5 flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md px-1 text-sm font-semibold lg:my-0 lg:flex-none lg:gap-2 lg:px-4 lg:text-[15px] ${
                   tool === id ? 'bg-chosen text-chosen-ink' : 'hover:bg-hover'
                 }`}
               >

@@ -4,13 +4,18 @@ import {
   Columns2,
   LayoutGrid,
   LoaderCircle,
+  MoveHorizontal,
   RectangleVertical,
   Scaling,
   Smartphone,
 } from 'lucide-react';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { resolveDeviceDimensions } from '../../constants/devices';
+import comicCover from '../../assets/comic-cover.webp';
+import comicPage from '../../assets/comic-page.webp';
+import comicReader from '../../assets/comic-reader.webp';
 import { useDocuments, type PageActions } from '../../hooks/useDocuments';
+import type { QueueResult } from '../../lib/conversionQueue';
 import { DOCUMENT_ACCEPT } from '../../lib/fileIntake';
 import { outputCount, plural } from '../../lib/pageCounts';
 import { isTextBook } from '../../lib/readerRules';
@@ -19,7 +24,8 @@ import type { ReaderChoice } from '../../types/reader';
 import { CustomScreen } from '../ReaderPicker';
 import { hasRoomForFrame } from '../ReaderStage';
 import { Choice, IconButton, Note, TextButton, ToolToggle } from '../ui/controls';
-import { Bench, DropButton, EmptyMiddle } from '../ui/layout';
+import { Bench, EmptyMiddle } from '../ui/layout';
+import { ArtReader, Start } from '../ui/Start';
 import { ConverterSettings } from './ConverterSettings';
 import { FileList } from './FileList';
 import { JobBar } from './JobBar';
@@ -76,6 +82,7 @@ export function ConverterTool({
   const { documents, activeDoc, page, addFiles, remove, open, updateDetails, actions } = useDocuments();
   const [view, setView] = useState<MiddleView>('one');
   const [running, setRunning] = useState(false);
+  const [result, setResult] = useState<QueueResult | null>(null);
   const cutSettings = useCutSettings(settings);
 
   const showPage = useCallback(
@@ -96,7 +103,34 @@ export function ConverterTool({
     <Bench
       name="Convert files"
       hidden={hidden}
-      empty={!activeDoc}
+      keepBar={result !== null}
+      start={
+        !activeDoc && (
+          <Start
+            title="Get your comics and books onto your e‑reader"
+            text="Turns PDF, CBZ and EPUB into pages that fit your screen exactly."
+            button="Choose files"
+            hint={
+              <>
+                or drop them anywhere on this page.
+                <br />
+                They stay on this device; nothing is uploaded.
+              </>
+            }
+            accept={DOCUMENT_ACCEPT}
+            multiple
+            onFiles={add}
+            steps={[
+              { title: 'Add a file', text: 'PDF, CBZ, ZIP, EPUB, XTC, XTCH or pictures' },
+              { title: 'Check the pages', text: 'The original and the result side by side' },
+              { title: 'Copy it to your reader', text: 'One file, ready to read' },
+            ]}
+            art={<ComicArt />}
+          >
+            {reader.deviceId === 'custom' && <CustomScreen wide reader={reader} onChange={onReaderChange} />}
+          </Start>
+        )
+      }
       pinned={showsPage}
       onFiles={add}
       side={
@@ -122,24 +156,7 @@ export function ConverterTool({
         </>
       }
       middle={
-        !activeDoc ? (
-          <EmptyMiddle>
-            <DropButton
-              large
-              multiple
-              title="Drop a comic, PDF or book here"
-              hint={
-                <>
-                  or press to choose files: PDF, CBZ, ZIP, EPUB, XTC, XTCH, PNG, JPG.
-                  <br />
-                  They stay on this device; nothing is uploaded.
-                </>
-              }
-              accept={DOCUMENT_ACCEPT}
-              onFiles={add}
-            />
-          </EmptyMiddle>
-        ) : !ready ? (
+        !activeDoc ? null : !ready ? (
           <NotReady doc={activeDoc} />
         ) : text ? (
           <div className="min-h-0 flex-1 bg-panel p-4 text-ink lg:overflow-y-auto">
@@ -185,8 +202,44 @@ export function ConverterTool({
           onReset={onReset}
         />
       }
-      bar={<JobBar documents={documents} settings={settings} running={running} onRunningChange={setRunning} />}
+      bar={
+        <JobBar
+          documents={documents}
+          settings={settings}
+          running={running}
+          onRunningChange={setRunning}
+          result={result}
+          onResultChange={setResult}
+        />
+      }
     />
+  );
+}
+
+function ComicArt() {
+  return (
+    <>
+      <div className="art-card top-0 left-[4cqw] w-[31cqw] -rotate-9">
+        <img src={comicCover} alt="" />
+      </div>
+      <div className="art-card top-[62cqw] left-0 w-[31cqw] rotate-6">
+        <img src={comicPage} alt="" />
+      </div>
+      <div className="art-main">
+        <ArtReader>
+          <img src={comicReader} alt="" />
+          <span className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-chosen outline-1 outline-white">
+            <MoveHorizontal className="absolute top-[45%] left-1/2 h-8 w-8 -translate-1/2 rounded-full bg-chosen p-1.5 text-chosen-ink outline-2 outline-white" />
+          </span>
+          <span className="absolute top-2 left-2 rounded-xs bg-black px-1.5 py-0.5 text-xs font-semibold text-white">
+            Original
+          </span>
+          <span className="absolute top-2 right-2 rounded-xs bg-black px-1.5 py-0.5 text-xs font-semibold text-white">
+            Reader
+          </span>
+        </ArtReader>
+      </div>
+    </>
   );
 }
 
@@ -194,7 +247,7 @@ function NotReady({ doc }: { doc: QueuedDocument }) {
   return (
     <EmptyMiddle>
       {doc.status === 'error' ? (
-        <div className="max-w-lg bg-panel p-5 text-ink">
+        <div className="max-w-lg rounded-xl bg-panel p-6 text-ink">
           <h2 className="mb-1 text-lg font-bold break-words">“{doc.title}” cannot be used</h2>
           <p>{doc.error}</p>
           <p className="mt-2 text-sm text-mute">
@@ -243,7 +296,7 @@ function PageTable({
 
   return (
     <>
-      <div className="flex min-h-[52px] items-center gap-2 border-b border-line bg-panel px-2.5 py-1.5 text-ink lg:gap-4 lg:px-3.5">
+      <div className="flex on-bench min-h-[52px] items-center gap-2 px-2.5 py-1.5 lg:gap-4 lg:px-3.5">
         <Choice<MiddleView>
           label="Show"
           hideLabel
@@ -276,7 +329,7 @@ function PageTable({
                 onClick={() => actions.show(doc.pages[index + 1].id)}
               />
             </div>
-            <div className="ml-auto flex gap-1">
+            <div className="ml-auto flex gap-1.5">
               <ToolToggle
                 icon={Columns2}
                 label="Compare"

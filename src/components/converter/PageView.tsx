@@ -209,9 +209,9 @@ export function PageView({ document, page, settings, view }: PageViewProps) {
             <span
               aria-hidden="true"
               style={{ left: `${line}%` }}
-              className="absolute inset-y-0 -ml-px w-0.5 bg-black outline-1 outline-white"
+              className="absolute inset-y-0 -ml-px w-0.5 bg-chosen outline-1 outline-white"
             >
-              <MoveHorizontal className="absolute top-1/2 left-1/2 h-7 w-7 -translate-1/2 bg-black p-1 text-white outline-1 outline-white" />
+              <MoveHorizontal className="absolute top-1/2 left-1/2 h-8 w-8 -translate-1/2 rounded-full bg-chosen p-1.5 text-chosen-ink outline-2 outline-white" />
             </span>
             <Tag side="left" className="max-lg:hidden">
               Original
@@ -242,7 +242,7 @@ export function PageView({ document, page, settings, view }: PageViewProps) {
         </>
       )}
 
-      <div className="pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-2 text-ink *:pointer-events-auto lg:inset-x-3.5 lg:bottom-3">
+      <div className="on-bench pointer-events-none absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-2 text-ink *:pointer-events-auto lg:inset-x-3.5 lg:bottom-3">
         {parts.length > 1 &&
           (parts.length <= 3 ? (
             <Choice
@@ -291,7 +291,7 @@ function Tag({ side, className, children }: { side: 'left' | 'right'; className:
   return (
     <span
       aria-hidden="true"
-      className={`absolute top-2 border border-black bg-white px-1.5 py-px text-xs font-semibold text-black ${
+      className={`absolute top-2 rounded-xs bg-black px-1.5 py-0.5 text-xs font-semibold text-white ${
         side === 'left' ? 'left-2' : 'right-2'
       } ${className}`}
     >

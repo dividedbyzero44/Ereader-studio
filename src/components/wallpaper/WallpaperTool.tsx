@@ -1,6 +1,8 @@
 import JSZip from 'jszip';
 import { Download, FileText, Scaling, Smartphone, X } from 'lucide-react';
 import { useCallback, useMemo, useState } from 'react';
+import harbor from '../../assets/harbor.webp';
+import harborReader from '../../assets/harbor-reader.webp';
 import { DEVICE_PRESETS } from '../../constants/devices';
 import { PICTURE_ACCEPT, loadPicture, useWallpapers } from '../../hooks/useWallpapers';
 import { triggerDownload } from '../../lib/download';
@@ -23,7 +25,8 @@ import {
   ToolToggle,
   useKeepFocus,
 } from '../ui/controls';
-import { Bench, DropButton, EmptyMiddle, SideTitle } from '../ui/layout';
+import { Bench, FileButton, SideTitle } from '../ui/layout';
+import { ArtReader, Start } from '../ui/Start';
 import { WallpaperSettings } from './WallpaperSettings';
 import { WallpaperStage } from './WallpaperStage';
 
@@ -118,25 +121,54 @@ export function WallpaperTool({ hidden, reader, onReaderChange }: WallpaperToolP
     settings.screenColor === 'color' ? 'color' : `${2 ** settings.depth} grays`,
   ].join(', ');
 
+  const problems = refused.length > 0 && (
+    <div role="alert">
+      <Note kind="warning">
+        {refused.join(', ')}: {refused.length === 1 ? 'this file is' : 'these files are'} not a picture this browser
+        can read. Use PNG, JPG, WebP, BMP, GIF or AVIF.
+      </Note>
+    </div>
+  );
+
   return (
     <Bench
       name="Wallpaper"
       hidden={hidden}
-      empty={!active}
+      start={
+        !active && (
+          <Start
+            title="Put your own picture on the sleep screen"
+            text="Fits any photo or drawing to your reader, in the grays its screen can show."
+            button="Choose pictures"
+            hint={
+              <>
+                or drop them anywhere, many at once.
+                <br />
+                They stay on this device.
+              </>
+            }
+            accept={PICTURE_ACCEPT}
+            multiple
+            onFiles={addFiles}
+            steps={[
+              { title: 'Add pictures', text: 'PNG, JPG, WebP, BMP, GIF or AVIF' },
+              { title: 'Move and zoom', text: 'See it on the reader as you drag' },
+              { title: 'Save', text: 'BMP or PNG, the exact size of the screen' },
+            ]}
+            art={<WallpaperArt />}
+          >
+            {problems}
+            {reader.deviceId === 'custom' && <CustomScreen wide reader={reader} onChange={onReaderChange} />}
+          </Start>
+        )
+      }
       pinned={!!active}
       onFiles={addFiles}
       side={
         <>
           <CustomScreen reader={reader} onChange={onReaderChange} />
           <SideTitle note={items.length || undefined}>Pictures</SideTitle>
-          {refused.length > 0 && (
-            <div className="mb-2.5" role="alert">
-              <Note kind="warning">
-                {refused.join(', ')}: {refused.length === 1 ? 'this file is' : 'these files are'} not a picture this
-                browser can read. Use PNG, JPG, WebP, BMP, GIF or AVIF.
-              </Note>
-            </div>
-          )}
+          {active && problems && <div className="mb-2.5">{problems}</div>}
           {items.length === 0 ? (
             <p className="text-sm text-mute">No pictures yet.</p>
           ) : (
@@ -145,17 +177,19 @@ export function WallpaperTool({ hidden, reader, onReaderChange }: WallpaperToolP
               <div className="my-2">
                 <TextButton onClick={clear}>Remove all</TextButton>
               </div>
-              <DropButton title="Add pictures" accept={PICTURE_ACCEPT} multiple onFiles={addFiles} />
+              <FileButton small accept={PICTURE_ACCEPT} multiple onFiles={addFiles}>
+                Add pictures
+              </FileButton>
             </>
           )}
         </>
       }
       middle={
-        active ? (
+        active && (
           <>
-            <div className="flex min-h-[52px] items-center gap-3 border-b border-line bg-panel px-2.5 py-1.5 text-ink lg:px-3.5">
+            <div className="flex on-bench min-h-[52px] items-center gap-3 px-2.5 py-1.5 lg:px-3.5">
               <p className="min-w-0 flex-1 truncate text-sm text-mute">Drag the picture to move it</p>
-              <div className="flex gap-1">
+              <div className="flex gap-1.5">
                 <ToolToggle
                   icon={FileText}
                   label="Like paper"
@@ -184,23 +218,6 @@ export function WallpaperTool({ hidden, reader, onReaderChange }: WallpaperToolP
               </p>
             )}
           </>
-        ) : (
-          <EmptyMiddle>
-            <DropButton
-              large
-              multiple
-              title="Drop pictures here"
-              hint={
-                <>
-                  or press to choose them: PNG, JPG, WebP, BMP, GIF, AVIF.
-                  <br />
-                  You can add many at once. They stay on this device.
-                </>
-              }
-              accept={PICTURE_ACCEPT}
-              onFiles={addFiles}
-            />
-          </EmptyMiddle>
         )
       }
       settings={
@@ -251,6 +268,21 @@ export function WallpaperTool({ hidden, reader, onReaderChange }: WallpaperToolP
   );
 }
 
+function WallpaperArt() {
+  return (
+    <>
+      <div className="art-card top-[4cqw] left-0 w-[50cqw] -rotate-6">
+        <img src={harbor} alt="" />
+      </div>
+      <div className="art-main">
+        <ArtReader>
+          <img src={harborReader} alt="" />
+        </ArtReader>
+      </div>
+    </>
+  );
+}
+
 function PictureList({
   items,
   activeId,
@@ -269,18 +301,18 @@ function PictureList({
         return (
           <li
             key={item.id}
-            className={`relative w-52 shrink-0 lg:w-auto ${on ? 'bg-chosen text-chosen-ink' : ''}`}
+            className={`relative w-52 shrink-0 rounded-md lg:w-auto ${on ? 'bg-soft' : 'hover:bg-hover'}`}
           >
             <button
               type="button"
               aria-current={on || undefined}
               onClick={() => onOpen(item.id)}
-              className="flex w-full items-center gap-2.5 p-1.5 pr-9 text-left"
+              className="flex w-full items-center gap-2.5 rounded-md p-1.5 pr-9 text-left"
             >
-              <img src={item.objectUrl} alt="" className="h-16 w-16 shrink-0 bg-white object-cover" />
+              <img src={item.objectUrl} alt="" className="h-16 w-16 shrink-0 rounded-sm bg-white object-cover" />
               <span className="min-w-0 text-[13px] leading-snug">
                 <span className="line-clamp-2 font-semibold wrap-anywhere">{item.name}</span>
-                <span className={on ? '' : 'text-mute'}>
+                <span className="text-mute">
                   {item.width}×{item.height}
                 </span>
               </span>
@@ -289,7 +321,6 @@ function PictureList({
               icon={X}
               label={`Remove ${item.name}`}
               onClick={() => onRemove(item.id)}
-              plain={on}
               className="absolute top-0 right-0"
             />
           </li>
