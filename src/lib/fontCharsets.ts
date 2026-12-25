@@ -1,9 +1,9 @@
 /**
  * Letter sets for reader font packs.
  *
- * English + Vietnamese is always included; it is the same list the e-reader uses when it
- * makes a pack by itself (kDefaultIntervals in reader_font_pack.cc). Other languages are
- * opt-in, because every extra letter costs memory on the device at every size.
+ * Latin, Greek, Cyrillic, Georgian and Armenian are always included; it is the same list the
+ * e-reader uses when it makes a pack by itself (kDefaultIntervals in reader_font_pack.cc).
+ * Other languages are opt-in, because every extra letter costs memory on the device at every size.
  */
 
 export interface CodepointRange {
@@ -11,21 +11,27 @@ export interface CodepointRange {
   last: number;
 }
 
-/** English + Vietnamese, identical to the device's kDefaultIntervals. */
+/** Always included, identical to the device's kDefaultIntervals. Sorted, no overlaps. */
 export const BASE_RANGES: readonly CodepointRange[] = [
   { first: 0x0020, last: 0x007e }, // ASCII
-  { first: 0x00a0, last: 0x024f }, // Latin-1 + Extended A/B (Đ đ Ă ă Ơ ơ Ư ư)
+  { first: 0x00a0, last: 0x024f }, // Latin-1 + Extended A/B
+  { first: 0x0250, last: 0x02af }, // Phonetic signs (IPA)
   { first: 0x02b0, last: 0x02ff }, // Spacing modifier letters
   { first: 0x0370, last: 0x03ff }, // Greek
-  { first: 0x1e00, last: 0x1eff }, // Vietnamese stacked diacritics
+  { first: 0x0400, last: 0x052f }, // Cyrillic
+  { first: 0x0530, last: 0x058f }, // Armenian
+  { first: 0x10a0, last: 0x10ff }, // Georgian
+  { first: 0x1c90, last: 0x1cbf }, // Georgian capitals
+  { first: 0x1e00, last: 0x1eff }, // Latin with more accents, Vietnamese
   { first: 0x2000, last: 0x209f }, // General punctuation, super/subscripts
-  { first: 0x20a0, last: 0x20cf }, // Currency (₫ €)
+  { first: 0x20a0, last: 0x20cf }, // Currency (€ ₫)
   { first: 0x2100, last: 0x218f }, // Letterlike symbols, Roman numerals, fractions
   { first: 0x2190, last: 0x22ff }, // Arrows, math operators
   { first: 0x25a0, last: 0x25ff }, // Geometric shapes
   { first: 0x2605, last: 0x2606 }, // Stars
   { first: 0x2713, last: 0x2718 }, // Check marks and crosses
   { first: 0x3000, last: 0x3002 }, // Ideographic space and punctuation
+  { first: 0xfb00, last: 0xfb06 }, // Joined letters (fi, fl)
 ];
 
 const CJK_PUNCTUATION: CodepointRange[] = [
@@ -53,15 +59,6 @@ export interface LanguageSet {
 }
 
 export const LANGUAGE_SETS: readonly LanguageSet[] = [
-  {
-    id: 'cyrillic',
-    label: 'Cyrillic',
-    note: 'Russian, Ukrainian, Bulgarian, Serbian…',
-    ranges: [
-      { first: 0x0400, last: 0x04ff },
-      { first: 0x0500, last: 0x052f },
-    ],
-  },
   {
     id: 'symbols',
     label: 'More symbols',
@@ -212,7 +209,10 @@ export function parseCustomRanges(text: string): ParsedRanges {
   return { ranges, errors };
 }
 
-/** Every code point wanted: English + Vietnamese, chosen languages, custom ranges. Sorted, unique. */
+/**
+ * Every code point wanted: the base set, chosen languages, custom ranges. Sorted, unique.
+ * Unknown language ids are ignored.
+ */
 export function collectCodepoints(
   languageIds: readonly string[],
   custom: readonly CodepointRange[]

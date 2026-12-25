@@ -135,8 +135,11 @@ export function planSize(
   return { px, metrics: verticalMetrics(font, px), letters, oversized, bytes };
 }
 
-/** The e-reader keeps this much memory free; a size much larger than this risks not opening. */
-export const LARGE_SIZE_BYTES = 4 * 1024 * 1024;
+/**
+ * Sizes above this are flagged. Measured on the e-reader: 1.7 MB reads as fast as a small font; with 3.6 MB pages
+ * turn a little slower and long chapter lists lack letters; 6 MB does not open. Only this place holds the number.
+ */
+export const LARGE_SIZE_BYTES = 3 * 1024 * 1024;
 
 export function formatBytes(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;

@@ -21,7 +21,6 @@ export type EpubComicProfile =
 export interface DevicePreset {
   id: string;
   name: string;
-  tagline: string;
   portraitWidth: number;
   portraitHeight: number;
   screenInches: number;
@@ -118,6 +117,8 @@ export interface QueuedDocument {
   pageCount: number;
   pages: PageItem[];
   status: 'loading' | 'ready' | 'converting' | 'done' | 'error';
+  /** Pages read so far, while the status is 'loading'. */
+  loaded?: { done: number; total: number };
   error?: string;
   handle?: LoadedDocumentHandle;
 }

@@ -1,114 +1,90 @@
-# Ereader Studio — E-Ink File Converter, Wallpaper Tool & Font Builder
+# Ereader Studio
 
-> **[https://dividedbyzero44.github.io/ereader-studio/](https://dividedbyzero44.github.io/ereader-studio/)**
+Ereader Studio is a web page that prepares comics, scans, pictures and fonts for e-ink readers. Every page it makes has the exact number of pixels of your reader's screen, in the grays the screen can show.
 
-A browser-based studio for preparing **comics, documents, and wallpapers** for E-Ink e-readers—featuring **File Converter** (`PDF`, `CBZ`, `EPUB`, `XTC` ↔ `EPUB`, `.xtc`, `.xtch`) and **Wallpaper Tool** (`BMP` / `PNG` with framing, dithering, and live e-ink simulation), with **Light / Dark theme** and **100% client-side processing** so your files never leave your device.
+Open it here: **https://dividedbyzero44.github.io/ereader-studio/**
 
----
+![Ereader Studio converting a comic: the original page and the page as the reader shows it, side by side](docs/images/convert-files.png)
 
-## Supported Target Devices
+There is nothing to install and no account. How to use everything, step by step: [User guide](docs/USER_GUIDE.md).
 
-Every converted file and wallpaper is scaled and formatted 1:1 to the exact panel pixels of your reader:
+## The three tools
 
-| Device | Resolution (Portrait / Landscape) | Screen | Notes |
-| :--- | :--- | :--- | :--- |
-| **Metalio E-Ink 4 Plus** *(Default)* | `684 × 1216` / `1216 × 684` | 4.7" (297 PPI) | `ED047TC2_1216`, EPDiy 8-bit, ESP32-S31 |
-| **Xteink X4** | `480 × 800` / `800 × 480` | 4.26" (220 PPI) | CrossPoint / Xteink native |
-| **Xteink X3** | `528 × 792` / `792 × 528` | 4.26" (224 PPI) | CrossPoint / Xteink native |
-| **Boox Palma / Palma 2** | `824 × 1648` / `1648 × 824` | 6.13" (300 PPI) | Fixed-Layout EPUB & Wallpaper |
-| **Kindle Paperwhite** | `1236 × 1648` / `1648 × 1236` | 6.8"–7" (300 PPI) | Fixed-Layout EPUB & Wallpaper |
-| **Kobo Clara / Libra** | `1072 × 1448` / `1448 × 1072` | 6.0" (300 PPI) | Fixed-Layout EPUB & Wallpaper |
-| **Custom Display** | Any `Width × Height` | Custom PPI | User-defined panel dimensions |
+### Convert files
 
----
+Fits comics and scans to your reader. You can leave out and move pages, cut double pages in two, clean gray paper, and compare every page with the original.
 
-## 1. File Converter (`PDF`, `CBZ`, `ZIP`, `PNG/JPG`, `EPUB`, `XTC` ↔ `EPUB`, `.xtc`, `.xtch`)
+- In: PDF, CBZ, ZIP with pictures, EPUB, XTC, XTCH, PNG, JPG, WebP, GIF, BMP, AVIF
+- Out: EPUB with fixed pages, `.xtch` (4 grays) or `.xtc` (black and white)
 
-- **Formats**:
-  - **Raw `.zip` (of PNGs) & Multi-PNG → Device-Optimized Comic `.epub`**: Drop a raw `.zip` archive of PNGs (or select multiple raw PNG/JPG files directly) and convert into a KCC-compatible Fixed-Layout Comic `.epub` fitted 1:1 to your target e-reader. Subfolders inside `.zip`/`.cbz` archives are automatically detected as clickable Table of Contents chapters!
-  - **Comic EPUB Profiles**: Pick per book between **E-Ink 16-Gray** (compact 4-bit true-grayscale PNG), **Crisp 4-Gray** (2-bit), **1-bit B&W**, or **Full Color**—reducing file size and speeding up page turns on ESP32 / Metalio E-Ink 4 Plus.
-  - **PDF & CBZ → `.xtch` / `.xtc` / `.epub`**: Converts comic archives and PDFs into **2-bit 4-level grayscale `.xtch`** (`XTH` bit planes), **1-bit monochrome `.xtc`** (`XTG` bitmaps), or **Fixed-Layout EPUB 3**.
-  - **EPUB → EPUB Editing**: Open existing `.epub` files to edit **Comic EPUBs** (crop, split, rotate, resize to device, reorder/exclude pages, edit metadata, toggle profile) or **Reflowable Text EPUBs** (edit Title/Author/Publisher/Language, RTL/LTR reading direction, and reorder or exclude chapters while preserving text & formatting), or convert Comic EPUBs directly to `.xtc`/`.xtch`.
-  - **Lossless `.xtc` / `.xtch` → `.epub`**: Extracts every page from an existing `.xtc` or `.xtch` container directly as **lossless PNGs** at native resolution with identical pixel quality (or uncheck *Preserve Original XTC Pixels* to re-fit for another screen).
-- **Orientation & Rotation**:
-  - **Portrait** or **Landscape** reading mode.
-  - **Flip Landscape Clockwise (`90° CW`)**, Counter-Clockwise (`90° CCW`), or **Native Landscape** so landscape slices fit portrait e-reader framebuffers cleanly.
-  - **Keep Cover Portrait** toggle and **Manga RTL / Western LTR** reading direction.
-- **Page Splitting**:
-  - **No Split**, **Split in Half**, and **Overlapping Thirds** (`0%–30%` overlap so speech bubbles aren't cut).
-  - **Split Wide Pages** auto-detects 2-page spreads and orders them by reading direction.
-  - **Webtoon / Long-Strip Mode** automatically slices extra-tall PNG strips into clean device-height comic pages.
-- **Image Enhancement & Dithering**:
-  - **5 Dithering Algorithms**: `Atkinson`, `Floyd-Steinberg`, `Sierra Lite`, `Ordered (Bayer 4×4)`, and `None`.
-  - **Auto-Levels** (cleans off-white scanned paper & deepens blacks), **Contrast**, **Gamma**, **Brightness**, **Line Sharpen (Unsharp Mask)**, **Auto White-Margin Crop**, and **Invert (Dark Mode)**.
-- **Interactive Workspace**:
-  - **Page Overview**: Toggle **Portrait View / Landscape View**, inspect live dashed split lines & slice numbers, filter by range (`1-10, 15`), rotate `+90°`, set cover, and drag-and-drop reorder.
-  - **Before / After Inspector**: Interactive split-slider comparing Original vs E-Ink output (`Fit Frame` / `1:1 Pixel` + optional device bezel).
-  - **Batch Queue & Live Progress Preview**: Convert multiple files at once with real-time frame preview and single or `.zip` bundle download.
+EPUB books with running text keep their letters and layout; there you can change the title, the reading direction and the chapters.
 
----
+![All pages of a comic in a grid; a double page shows where it will be cut](docs/images/convert-all-pages.png)
 
-## 2. Wallpaper Tool (`BMP` / `PNG`)
+### Wallpaper
 
-- **Device Fit & Export**: Choose your target e-reader and export crisp **`.bmp`** (`24-bit Standard`, `8-bit Grayscale`, or `1-bit Mono`) or **`.png`** wallpapers.
-- **Framing & Multi-Image Batch**:
-  - **Fit**, **Fill**, or **Stretch** modes with quick swatches + custom **Background Colour** picker.
-  - Per-image **Crop** (`Top / Bottom / Left / Right %`), **Turn Left / Right (`±90°`)**, **Zoom** slider, interactive **drag-to-pan** & **scroll-to-zoom** on the live preview, and **Apply Framing to All** for batch workflows.
-  - Upload one or many pictures at once and download individually or as a `.zip` bundle with an optional filename prefix (e.g. `wallpaper_01.bmp`).
-- **Advanced Settings**:
-  - **Screen**: Custom `Width × Height`, Portrait/Landscape swap, and **Grayscale / Colour** mode.
-  - **Align** *(inside Image settings)*: 3×3 anchor grid (`↖ ↑ ↗ / ← • → / ↙ ↓ ↘`).
-  - **Tone**: **Keep Original Tone** toggle (preserves original exposure while keeping **Depth** `1/2/4/8-bit`, **Dithering**, **Invert**, and **Grayscale/Colour** active), plus **Contrast**, **Brightness**, and **Gamma** sliders when disabled.
-  - **E-Ink Simulation & Overlay**: Preview-only matte e-paper simulation (never alters exported pixels), **Device Bezel** toggle, and optional **Sleep-Screen Text Overlay**.
-- **Instant Live Preview**: Re-renders automatically after every setting or framing change (`Fit View` or `1:1 Pixel`).
+Makes sleep screen pictures. Drag, zoom, turn and crop a picture, choose the number of grays, and see the result before you save it. Many pictures can be done together.
 
----
+- In: PNG, JPG, WebP, BMP, GIF, AVIF
+- Out: BMP or PNG; several pictures come as one ZIP
 
-## 3. Font Builder (`.sfont` reader font packs for SkelFih Reader)
+![A color picture shown as a gray wallpaper on the reader](docs/images/wallpaper.png)
 
-- **Why**: A font pack holds a `.ttf` / `.otf` / `.woff` font already drawn at every reader size (`20, 22, 24, 26, 28, 30, 34, 38, 44 px`, 16 gray levels), so the e-reader opens and turns pages without running a font engine, and never has to load a large font file.
-- **Letters**: **English + Vietnamese** is always included (the same set the e-reader uses for packs it makes itself). Optional: Cyrillic, more symbols, Japanese kana, Japanese kanji (JIS level 1 / level 2), Simplified Chinese (GB2312 level 1 / level 2), Traditional Chinese (Big5 level 1), Korean (KS X 1001 Hangul), plus custom Unicode ranges (`U+0400-04FF, U+20AC`).
-- **Before building**: letters found in the font, file size, and memory per size on the e-reader (sizes over 4 MB are flagged), and a warning when the font lacks Vietnamese letters.
-- **After building**: a 1:1 preview drawn from the pack's own pixels, and copy instructions — put the file in `/metalio/e-ink/fonts_ttf/` (or `/fonts/`, or the card's top folder), then choose it in **Settings → Reading font** (listed as `PACK`).
-- **Format**: documented in `src/lib/fontPackEncoder.ts`; it must stay identical to `metalio-os/main/ui/common/drawing/font/reader_font_pack.cc`.
+### Font pack
 
----
+Draws a font at all nine reading sizes of Skelfih Reader, a firmware for the Metalio E-Ink 4 Plus. You need it only for large sets of letters, such as Chinese, Japanese and Korean. The tool shows beforehand how much memory each size needs on the reader.
 
-## Recommended File Converter Settings for Metalio E-Ink 4 Plus
+- In: TTF, OTF, WOFF
+- Out: `.sfont`, for Skelfih Reader only
 
-- **Portrait Manga**: `.XTCH (2-bit 4-level grayscale)` · `Portrait` · `Split Wide Pages: ON (Manga RTL)` · `Atkinson` dithering · `Contrast +12` · `Sharpen 15%` · `Auto Crop: ON`
-- **Landscape High-Detail Manga**: `Landscape` · `Flip Landscape Clockwise (90° CW → 684×1216)` · `Keep Cover Portrait: ON` · `Split Half` or `Overlapping Thirds` (`12%–15%` overlap)
+![A finished font pack with sample text and the steps for copying it to the card](docs/images/font-pack.png)
 
----
+It also works on a phone and has a dark theme:
 
-## Local Development
+<img src="docs/images/phone.png" alt="Ereader Studio on a phone" width="200"> <img src="docs/images/dark-theme.png" alt="Ereader Studio in the dark theme" width="600">
+
+## Supported readers
+
+You choose the reader once. It sets the size and switches on the file type that suits it.
+
+| Reader | Screen, upright | File type |
+| :--- | :--- | :--- |
+| Metalio E-Ink 4 Plus with Skelfih Reader | 684 × 1216 | EPUB, 16 grays |
+| Metalio E-Ink 4 Plus with its stock firmware | 684 × 1216 | `.xtch`, 4 grays |
+| Xteink X4 | 480 × 800 | `.xtch`, 4 grays |
+| Xteink X3 | 528 × 792 | `.xtch`, 4 grays |
+| Boox Palma / Palma 2 | 824 × 1648 | EPUB |
+| Kindle Paperwhite | 1236 × 1648 | EPUB |
+| Kobo Clara / Libra | 1072 × 1448 | EPUB |
+| Any other screen, 120 to 4096 pixels per side | you type it | EPUB |
+
+## Privacy
+
+Your files are read and converted by your own browser. The program has no code that sends them anywhere, no accounts and no tracking. It stores one thing in your browser: whether you use the light or the dark theme. The page itself is loaded from GitHub Pages, so GitHub sees that you open it, as with every website.
+
+## Known limits
+
+- PDF pages become pictures. You cannot change the size of the letters on the reader or search in the text.
+- A broken picture inside a CBZ or ZIP makes that whole file unusable. Other files in the list are not affected.
+- PDFs with a password, WOFF2 fonts and font collections (`.ttc`) cannot be read. Copy protection is not removed.
+- MOBI and CBR files are not supported.
+- The page does not keep your files. After closing or reloading it, you add them again.
+- The settings count for all files in the list. Only the title, the details and the choice of pages belong to one file.
+- It was tested in Chrome. Other browsers may work, but have not been tried.
+
+## Run and build it yourself
+
+You need [Node.js](https://nodejs.org/) with npm.
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Run unit tests
-npm test -- --run
-
-# Production build (outputs to dist/)
-npm run build
-
-# Build and publish dist/ to the gh-pages branch
-npm run deploy
+npm run dev              # start it on your computer
+npm test -- --run        # run the tests
+npm run build            # check the types and build into dist/
 ```
 
----
+How the code is organized, the file formats, the rules for the interface and how to publish: [AGENTS.md](AGENTS.md).
 
-## GitHub Pages Deployment
+## License
 
-The live web app is published from the `gh-pages` branch at **[https://dividedbyzero44.github.io/ereader-studio/](https://dividedbyzero44.github.io/ereader-studio/)**.
-
-To redeploy after making changes:
-```bash
-npm run deploy
-```
-
-*(Optional)* If you prefer automated builds via GitHub Actions on push to `main`, a workflow template is included in [`docs/deploy.yml`](docs/deploy.yml) — copy it to `.github/workflows/deploy.yml` and set **Settings → Pages → Source: GitHub Actions**.
+[MIT](LICENSE)

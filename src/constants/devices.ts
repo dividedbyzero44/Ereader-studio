@@ -4,7 +4,6 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'metalio-4-plus',
     name: 'Metalio E-Ink 4 Plus',
-    tagline: 'Primary Target · 4.7" Pocket Manga & Reader',
     portraitWidth: 684,
     portraitHeight: 1216,
     screenInches: 4.7,
@@ -17,7 +16,6 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'xteink-x4',
     name: 'Xteink X4',
-    tagline: '4.26" Ultra-Compact Reader',
     portraitWidth: 480,
     portraitHeight: 800,
     screenInches: 4.26,
@@ -29,7 +27,6 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'xteink-x3',
     name: 'Xteink X3',
-    tagline: '4.26" Classic Mini Reader',
     portraitWidth: 528,
     portraitHeight: 792,
     screenInches: 4.26,
@@ -41,7 +38,6 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'boox-palma',
     name: 'Boox Palma / Palma 2',
-    tagline: '6.13" Phone-Form E-Ink',
     portraitWidth: 824,
     portraitHeight: 1648,
     screenInches: 6.13,
@@ -53,7 +49,6 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'kindle-pw',
     name: 'Kindle Paperwhite',
-    tagline: '6.8"–7" 300 PPI Carta',
     portraitWidth: 1236,
     portraitHeight: 1648,
     screenInches: 6.8,
@@ -65,7 +60,6 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'kobo-clara',
     name: 'Kobo Clara / Libra',
-    tagline: '6" 300 PPI E-Ink',
     portraitWidth: 1072,
     portraitHeight: 1448,
     screenInches: 6.0,
@@ -77,13 +71,12 @@ export const DEVICE_PRESETS: DevicePreset[] = [
   {
     id: 'custom',
     name: 'Custom Display',
-    tagline: 'Define any exact panel resolution',
     portraitWidth: 684,
     portraitHeight: 1216,
     screenInches: 4.7,
     ppi: 297,
     panelInfo: 'Custom portrait width × height in pixels',
-    recommendedFormat: 'xtch',
+    recommendedFormat: 'epub',
     supportsGrayscale: true,
     isCustom: true,
   },
@@ -127,8 +120,8 @@ export const DEFAULT_SETTINGS: ConversionSettings = {
   customPpi: 297,
 
   outputFormats: {
-    epub: false,
-    xtc: true,
+    epub: true,
+    xtc: false,
   },
   xtcBitDepth: '2bit',
   epubImageFormat: 'png',

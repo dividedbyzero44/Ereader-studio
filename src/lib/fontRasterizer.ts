@@ -85,7 +85,7 @@ function throwIfAborted(signal?: AbortSignal) {
 
 export interface FontCoverage {
   glyphs: GlyphOutlineInfo[];
-  /** Wanted code points the font does not have (the e-reader's built-in font draws those). */
+  /** Wanted code points the font does not have. */
   missing: number;
 }
 

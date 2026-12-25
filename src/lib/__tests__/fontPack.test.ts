@@ -126,14 +126,52 @@ describe('fontPackEncoder', () => {
 });
 
 describe('fontCharsets', () => {
-  it('base set matches the device default (English + Vietnamese)', () => {
-    expect(BASE_RANGES[0]).toEqual({ first: 0x20, last: 0x7e });
-    const cps = collectCodepoints([], []);
-    for (const ch of 'AaĐđĂăÂâÊêÔôƠơƯưỆệỮữẮắỒồ₫') {
-      expect(cps).toContain(ch.codePointAt(0));
-    }
+  it('base set matches the device default exactly', () => {
+    // The same list as kDefaultIntervals in reader_font_pack.cc: change both together.
+    expect(BASE_RANGES.map((r) => [r.first, r.last])).toEqual([
+      [0x0020, 0x007e],
+      [0x00a0, 0x024f],
+      [0x0250, 0x02af],
+      [0x02b0, 0x02ff],
+      [0x0370, 0x03ff],
+      [0x0400, 0x052f],
+      [0x0530, 0x058f],
+      [0x10a0, 0x10ff],
+      [0x1c90, 0x1cbf],
+      [0x1e00, 0x1eff],
+      [0x2000, 0x209f],
+      [0x20a0, 0x20cf],
+      [0x2100, 0x218f],
+      [0x2190, 0x22ff],
+      [0x25a0, 0x25ff],
+      [0x2605, 0x2606],
+      [0x2713, 0x2718],
+      [0x3000, 0x3002],
+      [0xfb00, 0xfb06],
+    ]);
+  });
+
+  it('base ranges are sorted and do not overlap', () => {
+    BASE_RANGES.forEach((r, i) => {
+      expect(r.last).toBeGreaterThanOrEqual(r.first);
+      if (i > 0) expect(r.first).toBeGreaterThan(BASE_RANGES[i - 1].last);
+    });
     const total = BASE_RANGES.reduce((n, r) => n + r.last - r.first + 1, 0);
-    expect(cps.length).toBe(total);
+    expect(collectCodepoints([], []).length).toBe(total);
+  });
+
+  it('base set holds Latin, Vietnamese, Greek, Cyrillic, Georgian and Armenian letters', () => {
+    const cps = new Set(collectCodepoints([], []));
+    const letters =
+      'AaŁłßəʃ' + 'ĐđĂăÂâÊêÔôƠơƯưỆệỮữẮắỒồ' + 'ΑαΩωά' + 'АяЁёЇїЄєҐґЎўЉљ' + 'აჰᲐᲰ' + 'ԱաՖֆև։' + '€₫ﬁﬂ';
+    for (const ch of letters) {
+      expect(cps.has(ch.codePointAt(0)!), ch).toBe(true);
+    }
+  });
+
+  it('ignores a language id that no longer exists', () => {
+    expect(LANGUAGE_SETS.some((s) => s.id === 'cyrillic')).toBe(false);
+    expect(collectCodepoints(['cyrillic'], [])).toEqual(collectCodepoints([], []));
   });
 
   it('decodes the CJK common sets to the right number of characters', () => {

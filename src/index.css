@@ -1,5 +1,32 @@
 @import "tailwindcss";
 
+/*
+ * Colors: black, white and gray only, so nothing around a page changes how its grays look.
+ * Components use the names below (bg-panel, text-mute ...); light and dark differ only here.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-field: var(--field);
+  --color-hover: var(--hover);
+  --color-chosen: var(--chosen);
+  --color-chosen-ink: var(--chosen-ink);
+  --color-off: var(--off);
+  --color-off-ink: var(--off-ink);
+  --color-focus: var(--focus);
+  --color-bad: var(--bad);
+  --color-warn: var(--warn);
+  --color-warn-ink: var(--warn-ink);
+  --color-bench: var(--bench);
+  --color-bench-ink: var(--bench-ink);
+}
+
 @theme {
   --radius-xs: 0px;
   --radius-sm: 0px;
@@ -8,153 +35,221 @@
   --radius-xl: 0px;
   --radius-2xl: 0px;
   --radius-3xl: 0px;
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --panel: #efefed;
+  --ink: #171716;
+  --mute: #565653;
+  --line: #d6d6d2;
+  --edge: #85857f;
+  --field: #fbfbfa;
+  --hover: #e2e2df;
+  --chosen: #1e1e1d;
+  --chosen-ink: #ffffff;
+  --off: #d9d9d5;
+  --off-ink: #5d5d59;
+  --focus: #0a63cc;
+  --bad: #a8231b;
+  --warn: #ffe9a8;
+  --warn-ink: #3f2f00;
+  --bench: #bdbdb9;
+  --bench-ink: #171716;
+}
+
+html.dark {
+  color-scheme: dark;
+  --panel: #1f1f1e;
+  --ink: #ededea;
+  --mute: #aeaea9;
+  --line: #363634;
+  --edge: #7b7b76;
+  --field: #2a2a28;
+  --hover: #323230;
+  --chosen: #ededea;
+  --chosen-ink: #151514;
+  --off: #353533;
+  --off-ink: #a2a29c;
+  --focus: #74b7ff;
+  --bad: #ff9d92;
+  --warn: #413511;
+  --warn-ink: #ffe49c;
+  --bench: #0f0f0e;
+  --bench-ink: #ededea;
 }
 
 @layer base {
-  :root {
-    --paper-bg: #F6F4EF;
-    --card-bg: #FFFFFF;
-    --ink-text: #1A1A18;
-    --ink-muted: #5A5852;
-    --paper-border: #E3DFD6;
-    --vermilion: #C84B31;
-    --slate-ctrl: #1F2937;
-  }
-
   body {
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: var(--paper-bg);
-    color: var(--ink-text);
+    background-color: var(--panel);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.4;
   }
 
-  code, pre, .font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  button:not(:disabled),
+  select:not(:disabled),
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  input[type='checkbox'],
+  input[type='range'] {
+    accent-color: var(--chosen);
+  }
+
+  ::placeholder {
+    color: var(--mute);
+    opacity: 1;
   }
 }
 
-.keep-paper-bg {
-  background-color: #ffffff;
+/* A choice shown as joined boxes; the real radio button or checkbox lies on top of its box. */
+.choice > input {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
 }
 
-/* Dark theme overrides */
-html.dark {
-  color-scheme: dark;
+.choice > input:focus-visible + span {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  z-index: 2;
 }
 
-html.dark body,
-html.dark .bg-\[\#F6F4EF\] {
-  background-color: #111110;
-  color: #F2F0EB;
+/* The three columns of the light table; one column on a phone. */
+.bench {
+  display: flex;
+  flex-direction: column;
 }
 
-html.dark .bg-white:not(.keep-paper-bg) {
-  background-color: #1A1A18;
+@media (min-width: 64rem) {
+  .bench {
+    display: grid;
+    min-height: 0;
+    grid-template: minmax(0, 1fr) auto / 15rem minmax(0, 1fr) 21.5rem;
+    grid-template-areas: 'side middle settings' 'bar bar bar';
+  }
+
+  .bench-side {
+    grid-area: side;
+  }
+  .bench-middle {
+    grid-area: middle;
+  }
+  .bench-settings {
+    grid-area: settings;
+  }
+  .bench-bar {
+    grid-area: bar;
+  }
 }
 
-html.dark .bg-\[\#FAF9F6\],
-html.dark .bg-\[\#EFECE5\] {
-  background-color: #222220;
+@media (min-width: 64rem) and (max-width: 74.99rem) {
+  .bench {
+    grid-template-columns: 12.5rem minmax(0, 1fr) 19rem;
+  }
 }
 
-html.dark .bg-\[\#EAE6DD\] {
-  background-color: #141412;
+/*
+ * On a phone the page picture stays in view while its settings scroll below it: under the tools
+ * and the reader (44 + 49 + 1 px), which stay at the top as well.
+ */
+@media (max-width: 63.99rem) and (min-height: 37.5rem) {
+  .bench-pinned {
+    position: sticky;
+    top: 94px;
+    z-index: 10;
+  }
 }
 
-html.dark .text-\[\#1A1A18\] {
-  color: #F2F0EB;
+/*
+ * The e-reader on the table. It is as large as the space allows and keeps the true shape of the
+ * screen: --ratio is width / height, --pixels the real width for "real size".
+ */
+.stage {
+  container-type: size;
+  display: flex;
+  align-items: safe center;
+  justify-content: safe center;
+  overflow: auto;
 }
 
-html.dark .text-\[\#5A5852\] {
-  color: #A8A49B;
+.stage-reader {
+  flex: none;
+  --trim-x: 0px;
+  --trim-y: 0px;
+  width: min(100cqw, calc((100cqh - var(--trim-y)) * var(--ratio) + var(--trim-x)));
 }
 
-html.dark .border-\[\#E3DFD6\],
-html.dark .border-\[\#E3DFD6\]\/80 {
-  border-color: #302F2C;
+.stage-reader.framed {
+  --trim-x: 28px;
+  --trim-y: 46px;
+  position: relative;
+  padding: 14px 14px 32px;
+  background: #2b2b2a;
 }
 
-html.dark .border-\[\#CBC5B9\] {
-  border-color: #4A4842;
+.stage-reader.framed::after {
+  content: '';
+  position: absolute;
+  bottom: 13px;
+  left: 50%;
+  width: 44px;
+  height: 4px;
+  margin-left: -22px;
+  background: #8a8a87;
 }
 
-html.dark .bg-\[\#1F2937\] {
-  background-color: #F2F0EB;
-  color: #111110;
+.stage-reader.real-size {
+  width: calc(var(--pixels) + var(--trim-x));
 }
 
-html.dark .bg-\[\#1F2937\] .text-white,
-html.dark .bg-\[\#1F2937\].text-white {
-  color: #111110;
+.stage-screen {
+  position: relative;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  background: #ffffff;
 }
 
-html.dark .bg-\[\#1F2937\] .text-gray-300 {
-  color: #5A5852;
+.stage-screen > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-html.dark .hover\:bg-white:hover {
-  background-color: #262624;
-}
-
-html.dark .hover\:bg-\[\#FAF9F6\]:hover,
-html.dark .hover\:bg-\[\#F6F4EF\]:hover {
-  background-color: #2A2A27;
-}
-
-html.dark .bg-emerald-50,
-html.dark .bg-emerald-50\/70 {
-  background-color: #0D281E;
-}
-
-html.dark .border-emerald-200 {
-  border-color: #065F46;
-}
-
-html.dark .text-emerald-950 {
-  color: #D1FAE5;
-}
-
-html.dark .text-emerald-800 {
-  color: #6EE7B7;
-}
-
-html.dark input,
-html.dark select {
-  color: #F2F0EB;
-}
-
-/* Custom crisp e-ink pixel rendering for previews */
+.real-size .stage-screen > canvas,
 .pixelated {
   image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 
-/* Sharp custom scrollbars */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.stage-screen:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
-::-webkit-scrollbar-track {
-  background: #EFECE5;
+/* Many pages: the browser skips drawing those out of view. */
+.strip-page {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px auto 110px;
 }
 
-::-webkit-scrollbar-thumb {
-  background: #CBC5B9;
-  border-radius: 0px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #A9A295;
-}
-
-html.dark ::-webkit-scrollbar-track {
-  background: #181816;
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: #3D3C38;
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: #5A5852;
+.page-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px auto 330px;
 }
